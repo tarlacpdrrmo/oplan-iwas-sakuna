@@ -267,17 +267,18 @@ function acknowledgments(){
 }
 
 const sectionIcons=["<svg class=\"btnIcon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M3 3H10V10H3Z M14 3H21V10H14Z M3 14H10V21H3Z M14 14H21V21H14Z\"/></svg>","<svg class=\"btnIcon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M8 4H4V21H20V4H16 M8 3H16V7H8Z M8 12H16 M8 16H14\"/></svg>","<svg class=\"btnIcon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M12 2V7 M12 17V22 M2 12H7 M17 12H22 M5 5L8 8 M16 16L19 19 M5 19L8 16 M16 8L19 5 M12 11V13\"/></svg>","<svg class=\"btnIcon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M12 2L21 6V12Q21 18 12 22Q3 18 3 12V6Z M8 12L11 15L16 9\"/></svg>","<svg class=\"btnIcon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M3 21H21 M5 21V4H15V21 M15 10H20V21 M9 8H11 M9 12H11 M9 21V17H11V21\"/></svg>"]
-let adminClient='',adminToken='',adminNotice='',loginBusy=false,expiryTimer
+let assignedOffice='',userRole='',adminClient='',adminToken='',adminNotice='',loginBusy=false,expiryTimer
 const adminReturn='https://tarlacpdrrmo.github.io/oplan-iwas-sakuna/'
 const adminRequest=p=>request({method:'POST',body:JSON.stringify(p)})
 function adminPanel(){
  const info=adminNotice?'<p role=status class=notice>'+esc(adminNotice)+'</p>':''
  let content
- if(adminToken)content='<div class=line><span class=tag>Signed in · Tarlac PDRRMO</span><button onclick="signOutAdmin()">Sign out</button></div><h2 style="margin-top:20px">Fireworks injury reports</h2><p class=sub>Enter additional cases by municipality and firework. Published entries update the campaign totals. Drafts stay private.</p><br><button class=primary onclick="entry(true)">＋ Add fireworks cases</button>'
+ if(adminToken&&userRole==='Encoder')content='<div class=line><span class=tag>'+esc(assignedOffice)+' · Encoder</span><button onclick="signOutAdmin()">Sign out</button></div><h2>Incident reporting</h2><p>Your reporting office is assigned by your account.</p><div class=pair><button class=primary onclick="entry()">Report incident</button><button onclick="viewOffice(offices.indexOf(assignedOffice))">Office responses</button></div>'
+ else if(adminToken)content='<div class=line><span class=tag>Signed in · Tarlac PDRRMO</span><button onclick="signOutAdmin()">Sign out</button></div><h2 style="margin-top:20px">Fireworks injury reports</h2><p class=sub>Enter additional cases by municipality and firework. Published entries update the campaign totals. Drafts stay private.</p><br><button class=primary onclick="entry(true)">＋ Add fireworks cases</button>'
  else if(loginBusy)content='<p role=status>Verifying your Google account…</p>'
  else if(!ready)content='<p class=notice>Reporting service unavailable. Use Retry above to reconnect.</p>'
  else if(!adminClient)content='<h2>Administrator setup required</h2><p class=notice>Google sign-in is not enabled on the reporting service. The spreadsheet owner can enter cases in the private Fireworks sheet until setup is complete.</p>'
- else content='<h2>Administrator sign-in</h2><p class=sub>Use your authorized PDRRMO Google account. Sign-in lasts up to 15 minutes on this page.</p><br><button class=primary onclick="beginLogin()">Continue with Google</button>'
+ else content='<h2>Office and administrator sign-in</h2><p class=sub>Use your authorized office or administrator Google account. Sign-in lasts up to 15 minutes on this page.</p><br><button class=primary onclick="beginLogin()">Continue with Google</button>'
  return '<article style="max-width:740px;margin:22px auto">'+info+content+'</article>'
 }
 function base64url(bytes){return btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')}
@@ -301,7 +302,8 @@ async function completeLogin(){
   sessionStorage.removeItem('oplanLogin')
   if(!saved||saved.state!==q.get('state')||Date.now()-saved.at>600000||!q.get('code'))throw Error()
   const r=await adminRequest({action:'login',code:q.get('code'),verifier:saved.verifier})
-  if(!r.token)throw Error()
+  if(!r.token||!offices.includes(r.office)||!['Encoder','Administrator'].includes(r.role))throw Error()
+  assignedOffice=r.office;userRole=r.role
   adminToken=r.token
   expiryTimer=setTimeout(()=>{adminToken='';adminNotice='Session expired. Sign in again.';if(tab===3)render()},900000)
  }catch{adminNotice='Sign-in was canceled or could not be verified. Choose the authorized account or contact the spreadsheet owner.'}
@@ -337,7 +339,7 @@ function navigate(i){
 }
 function render(){
 if(lastSection!==tab){
-$('nav').innerHTML=[[0,'Overview'],[4,"LDRRMO's Responses"],[1,'Incident log'],[2,'Fireworks related'],[3,'Admin']].map(([i,s])=>'<button aria-current="'+(i===tab?'page':'false')+'" class="'+(i===tab?'active':'')+'" onclick="navigate('+i+')">'+sectionIcons[i]+s+'</button>').join('')
+$('nav').innerHTML=[[0,'Overview'],[4,"LDRRMO's Responses"],[1,'Incident log'],[2,'Fireworks related'],[3,'Staff / Admin']].map(([i,s])=>'<button aria-current="'+(i===tab?'page':'false')+'" class="'+(i===tab?'active':'')+'" onclick="navigate('+i+')">'+sectionIcons[i]+s+'</button>').join('')
 if($('main').classList){
  $('main').classList.add('arrive')
  clearTimeout(motionTimer)
@@ -376,11 +378,11 @@ let a=currentList.filter(r=>[r.code,r.town,r.type,r.office].join(' ').toLowerCas
 $('#records').innerHTML=a.length?'<table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+a.slice(0,tab?a.length:5).map(r=>'<tr>'+[r.code,fmt(r.date,true),clock(r.time),r.type,r.town,r.office||"Unassigned",r.people,r.vehicles??'Unknown'].map((v,i)=>'<td data-label="'+headers[i]+'" class="'+(!i?'code':'')+'">'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>':'<p class=empty>No matching reports.</p>'}
 const today=()=>new Date(Date.now()+28800000).toISOString().slice(0,16)
 function entry(fire=false){
-if(fire&&!adminToken){navigate(3);return}
+if(!adminToken||(fire&&userRole!=='Administrator')){adminNotice=adminToken?'Fireworks entry is restricted to administrators.':'Sign in with your authorized Google account to report.';navigate(3);return}
 $('#heading').textContent=fire?'Add fireworks cases':'Report an incident'
 const pick=(name,title,values)=>'<label>'+title+'<select required name="'+name+'"><option value="">Choose…</option>'+options(values)+'</select></label>'
 const count=(name,title,min,optional=false)=>'<label>'+title+'<input type=number inputmode=numeric min='+min+' max=9999 name='+name+(optional?'':' required')+'></label>'
-$('#body').innerHTML='<p class=notice>'+(fire?'':'For records only. No emergency response is dispatched. ')+(fire?'Enter new cases only.':'Do not include patient names, phone numbers or identifying details.')+'</p><form><div class=fields>'+(fire?'':'<label class=wide>Reporting office<select name=office required><option value="">Select the submitting office…</option>'+options(offices,office)+'</select><small>Choose your office even when responding outside your municipality.</small></label>')+pick('town',fire?'City / municipality':'Incident location',towns)+(fire?pick('kind','Firework',kinds)+'<label>Report date (PHT)<input type=date name=date required max="'+today().slice(0,10)+'" value="'+today().slice(0,10)+'"></label>'+count('count','New injury cases',1)+'<label class=wide>Visibility<select name=flag required><option value=Draft>Draft · private</option><option value=Publish>Publish · include in public totals</option></select></label>':pick('type','Incident type',types)+'<label>Incident date (PHT)<input name=date type=date required max="'+today().slice(0,10)+'"></label><label>Time (PHT)<input required name=time type=time></label><label class=wide>Barangay and landmark · private<input name=place required maxlength=160></label>'+count('people','Individuals involved',1)+count('vehicles','Vehicles · blank if unknown',0,true)+'<label class=wide>Receiving hospital(s) · private<input name=hospital required maxlength=180 placeholder="Hospital name, None or Unknown"></label><label class=wide>Response / remarks · optional, private<textarea name=notes maxlength=500></textarea></label>')+'</div><p role=alert id=err></p><button class=primary>'+(fire?'Add cases':'Submit incident')+'</button></form>'
+$('#body').innerHTML='<p class=notice>'+(fire?'':'For records only. No emergency response is dispatched. ')+(fire?'Enter new cases only.':'Do not include patient names, phone numbers or identifying details.')+'</p><form><div class=fields>'+(fire?'':'<label class=wide>Reporting office<input readonly name=office value="'+esc(assignedOffice)+'"><small>Assigned to your signed-in account</small></label>')+pick('town',fire?'City / municipality':'Incident location',towns)+(fire?pick('kind','Firework',kinds)+'<label>Report date (PHT)<input type=date name=date required max="'+today().slice(0,10)+'" value="'+today().slice(0,10)+'"></label>'+count('count','New injury cases',1)+'<label class=wide>Visibility<select name=flag required><option value=Draft>Draft · private</option><option value=Publish>Publish · include in public totals</option></select></label>':pick('type','Incident type',types)+'<label>Incident date (PHT)<input name=date type=date required max="'+today().slice(0,10)+'"></label><label>Time (PHT)<input required name=time type=time></label><label class=wide>Barangay and landmark · private<input name=place required maxlength=160></label>'+count('people','Individuals involved',1)+count('vehicles','Vehicles · blank if unknown',0,true)+'<label class=wide>Receiving hospital(s) · private<input name=hospital required maxlength=180 placeholder="Hospital name, None or Unknown"></label><label class=wide>Response / remarks · optional, private<textarea name=notes maxlength=500></textarea></label>')+'</div><p role=alert id=err></p><button class=primary>'+(fire?'Add cases':'Submit incident')+'</button></form>'
 modal.showModal()
 let id=crypto.randomUUID()
 $('form').onsubmit=async e=>{
@@ -390,7 +392,8 @@ if(fire)return saveFire(e.target,data,id)
 if(data.date+'T'+data.time>today()||data.date<'2000-01-01'||!data.place.trim()||!data.hospital.trim()){$('#err').textContent='Check the date, time, location and hospital. Future dates are unavailable.';return}
 let btn=e.target.querySelector('button');btn.disabled=true;btn.textContent='Saving…'
 try{
-let result=API?await request({method:'POST',body:JSON.stringify({...data,id})}):{code:'DEMO-'+id.slice(0,8).toUpperCase()}
+let result=API?await request({method:'POST',body:JSON.stringify({...data,id,token:adminToken})}):{code:'DEMO-'+id.slice(0,8).toUpperCase()}
+if(result.error==='login'){adminToken='';adminNotice='Sign in again to file your report.';modal.close();navigate(3);return}
 if(!result.code)throw Error()
 if(!API){rows.push({office:data.office,code:result.code,type:data.type,town:data.town,time:data.time,date:data.date,people:+data.people,vehicles:data.vehicles===''?null:+data.vehicles})}
 else receipts.push({code:result.code,office:data.office})
@@ -404,7 +407,7 @@ $('#body').innerHTML='<p class=num style="font-size:23px"><span class=success ar
 async function request(opts={}){let r=await fetch(API,{cache:'no-store',signal:AbortSignal.timeout(30000),...opts});if(!r.ok)throw Error();return r.json()}
 async function refresh(){
 try{let d=await request();if(!Array.isArray(d.rows)||!Array.isArray(d.fires))throw Error()
-adminClient=d.adminClient||'';rows=d.rows;fires=d.fires;ready=true
+adminClient=d.officeLogin?d.adminClient||'':'';rows=d.rows;fires=d.fires;ready=true
 $('#status').innerHTML='<span class=tag>Updated '+today().slice(11)+' PHT</span> <button onclick="refresh()">Refresh</button>'
 let focus=document.activeElement.id==='search';render();if(focus)$('#search').focus()
 }catch{$('#status').innerHTML='<span class="tag sample">'+(ready?'Update failed · showing previous data':'Unable to load reports')+'</span> <button onclick="refresh()">Retry</button>'}}
