@@ -154,6 +154,77 @@ header .wrap{gap:12px}
 dialog:has(#ops){width:min(1180px,96%)}.opsTable{overflow:auto;max-height:56vh}.opsTable th{position:sticky;top:0}.opsTable td{max-width:230px;min-width:110px;white-space:normal;overflow-wrap:anywhere}.opsTable button{margin:3px}#detail dt{color:#79400d;font-size:13px;font-weight:bold}#detail dd{margin:0 0 10px;overflow-wrap:anywhere}#lookup input{max-width:100%}#detail button{margin:4px}
 @media print{dialog,dialog[open],#ops,#detail{display:none!important}}
 </style>
+<style>
+.dailyHandle[hidden],body:has(dialog[open])>#dailyOpen{display:none}
+body:has(#dailyPanel[open]){overflow:hidden}
+.dailyHandle{display:flex;align-items:center;justify-content:center;gap:11px;position:fixed;right:0;top:43%;z-index:20;writing-mode:vertical-rl;color:#181410;background:#ff902f;border:0;border-radius:15px 0 0 15px;box-shadow:0 4px 20px #3c1c0030;font-size:14px;font-weight:750;padding:15px 9px;letter-spacing:.02em;min-height:44px}
+.dailyHandle b{writing-mode:horizontal-tb;font:700 24px/1 Arial}
+.dailyHandle:hover{background:#ffa652;filter:none}
+#dailyPanel{margin:auto;padding:0;background:transparent;overflow:visible;max-width:none;max-height:none;width:100%;height:100dvh;box-shadow:none;animation:none}
+#dailyPanel[open]{display:grid;place-items:center}
+#dailyPanel::backdrop{background:rgb(16 14 12 / 55%);backdrop-filter:blur(4px)}
+#dailyCard{display:flex;flex-direction:column;width:min(1260px,calc(100% - 116px));max-height:94dvh;border-radius:20px;background:white;overflow:hidden;box-shadow:0 30px 90px #10080144;min-height:0}
+.dailyHead{background:#1d1c1b;color:white;padding:15px 24px;flex-wrap:nowrap;border-bottom:3px solid #ff8b27}
+.dailyHead small{color:#ffa456;font-size:11px;font-weight:750;letter-spacing:.14em}
+.dailyHead h2{font-size:clamp(18px,2vw,24px);margin:2px 0 0;line-height:1.2}
+.dailyHead .x{background:#373532;color:white;flex:none;padding:0;min-height:40px;width:40px}
+.dailyOptions{display:flex;align-items:end;gap:16px;padding:14px 24px 8px;flex-wrap:wrap}
+.dailyOptions label{font-size:13px;font-weight:700;min-width:0}
+.dailyOptions select{display:block;width:100%;padding:8px 30px 8px 10px;margin:4px 0 0;font-size:15px;min-height:42px}
+#dailyCount{margin-left:auto;display:flex;align-items:center;gap:8px;min-height:42px;color:#654329;font-weight:600}
+#dailyCount b{font-size:26px;color:#a23c00;font-variant-numeric:tabular-nums}
+#dailyScope,.dailyFoot{font-size:13px;color:#62594f;padding:4px 24px 12px}
+.dailyFoot{padding:12px 24px}
+#dailyGrid{margin:0 24px;overflow:auto;overscroll-behavior:contain;border:1px solid #dfdcd7;border-radius:12px;min-height:0}
+#dailyGrid table{border-collapse:separate;border-spacing:0;margin:0;min-width:870px;font-size:14px;font-variant-numeric:tabular-nums}
+#dailyGrid :is(th,td){text-align:center;padding:clamp(3px,.65vh,8px) 6px;line-height:1.35;border:0;border-bottom:1px solid #eeeae4;background:#fff;min-width:45px}
+#dailyGrid tr>:first-child{position:sticky;left:0;z-index:2;text-align:left;padding-left:13px;box-shadow:1px 0 #e2dbd2;color:#23201d}
+#dailyGrid thead th{position:sticky;top:0;background:#f6f4f1;color:#302c28;z-index:3;font-weight:700}
+#dailyGrid thead small{display:block;color:#706459;font-size:11px}
+#dailyGrid tr>:last-child{background:#fff2e5;color:#843100;font-weight:750;position:sticky;right:0;min-width:56px}
+#dailyGrid tbody td{color:#b5afa7}
+#dailyGrid tbody tr:hover>*{background:#fff8ef}
+#dailyGrid tbody td.hit{background:#ffdfbf;color:#7c2b00;font-weight:800;box-shadow:inset 0 0 0 1px white}
+#dailyGrid tfoot th{position:sticky;bottom:0;background:#262320;color:white;z-index:3;border:0;padding-block:9px}
+#dailyGrid tfoot th:last-child{background:#ff902f;color:#1a1108}
+#dailyGrid :is(thead,tfoot) tr>:is(:first-child,:last-child){z-index:4}
+#dailyGrid thead tr>:last-child{top:0}
+#dailyGrid tfoot tr>:first-child{color:white}
+#dailyGrid tr>:nth-child(11){border-left:2px solid #d6cec5}
+@media(max-width:850px){
+ #dailyCard{width:96%;max-height:94dvh;border-radius:15px}
+ .dailyHandle{writing-mode:horizontal-tb;top:auto;bottom:14px;gap:7px;padding:10px 14px;border-radius:25px 0 0 25px}
+ #dailyPanel .dailyHandle{display:flex}
+ #dailyPanel[open]{padding-bottom:62px}
+ #dailyCard{max-height:calc(96dvh - 62px)}
+ .dailyHead{padding:12px 14px}
+ .dailyOptions{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:5px 10px;padding:8px 12px}
+ .dailyOptions select{font-size:16px;padding:6px 2px}
+ #dailyCount{margin:0;font-size:13px}
+ #dailyScope,.dailyFoot{padding:4px 12px 8px;font-size:12px}
+ #dailyGrid{margin:0 10px}
+ #dailyGrid table{font-size:13px}
+ #dailyGrid tr>:first-child{padding-left:6px}
+ .dailyPrint{font-size:13px;padding:7px}
+ body:has(#dailyOpen:not([hidden])) main{padding-bottom:82px}
+}
+@media(max-height:530px){#dailyCard{overflow:auto;display:block}#dailyGrid{max-height:62dvh}}
+@media(prefers-reduced-motion:no-preference){
+ #dailyPanel[open] #dailyCard{animation:dailyIn .44s cubic-bezier(.18,.87,.24,1) both}
+ #dailyPanel[open].leaving #dailyCard{animation:dailyOut .29s cubic-bezier(.5,0,.8,.35) both}
+ #dailyPanel.leaving::backdrop{animation:dailyFade .29s ease both}
+ @keyframes dailyIn{from{transform:translate3d(110vw,0,0);opacity:.25}to{transform:none;opacity:1}}
+ @keyframes dailyOut{from{transform:none;opacity:1}to{transform:translate3d(110vw,0,0);opacity:.15}}
+ @keyframes dailyFade{to{opacity:0}}
+}
+@media print{
+ #dailyPanel[open],.dailyHandle{display:none!important}
+ #paper .dailySheet :is(th,td){font-size:8pt;padding:1.3mm .4mm;text-align:center}
+ #paper .dailySheet tr>:first-child{text-align:left;padding-left:1mm;width:20%}
+ #paper .dailySheet tfoot th{border-top:1.4pt solid #222}
+}
+</style>
+
 <!-- DM Sans license
 Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
 
@@ -255,6 +326,25 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <h1>OPLAN IWAS SAKUNA SA KAPASKUHAN AT BAGONG TAON</h1>
 <div id=tools class=line></div><div id=out></div><footer class=line><span>Philippine time (UTC+8) · Public reports use hourly time ranges. For reporting only. This form does not dispatch emergency services.</span><div class=printTools><select id=printScope aria-label="Report to print"><option value=auto>Current tab</option><option value=full>Full report</option><option value=log>Incident log</option><option value=offices>Office totals · all dates</option><option value=fire>Fireworks · all dates</option></select><button onclick="printReport()"><svg class="btnIcon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 9V3H18V9 M6 17H3V9H21V17H18 M6 14H18V21H6Z"/></svg>Print report</button></div></footer></main><section id=paper aria-label="Printable report"></section>
 <dialog aria-labelledby="heading"><div class=line><h2 id=heading></h2><button class=x aria-label=Close onclick="modal.close()">×</button></div><div id=body></div></dialog>
+<button class="dailyHandle" id="dailyOpen" aria-controls="dailyPanel" aria-expanded="false" aria-haspopup="dialog" onclick="openDaily()" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M3 15h18M10 10v10"/></svg><span>Daily incidents</span><b aria-hidden="true">‹</b></button>
+<dialog id="dailyPanel" aria-labelledby="dailyTitle" onclick="if(event.target===this)closeDaily()" oncancel="event.preventDefault();closeDaily()">
+ <button class="dailyHandle" aria-label="Close daily incidents" onclick="closeDaily()"><span>Daily incidents</span><b aria-hidden="true">›</b></button>
+ <section id="dailyCard">
+  <div class="line dailyHead">
+   <div><small>OVERVIEW &nbsp; / &nbsp; INCIDENT TYPE</small><h2 id="dailyTitle">Daily incidents by municipality</h2></div>
+   <button class="x" onclick="closeDaily()" aria-label="Close table">×</button>
+  </div>
+  <div class="dailyOptions">
+   <label>Incident type<select autofocus id="dailyType" onchange="drawDaily()"></select></label>
+   <label>Campaign<select id="dailySeason" onchange="drawDaily()"></select></label>
+   <div id="dailyCount" aria-live="polite"></div>
+   <button onclick="printReport()" class="dailyPrint">Print table</button>
+  </div>
+  <div id="dailyScope"></div>
+  <div id="dailyGrid" role="region" aria-label="Daily incident counts, scroll for more dates" tabindex="0"></div>
+  <div class="dailyFoot">Each approved incident counts once. A dash means no reports. Dates are in Philippine time.</div>
+ </section>
+</dialog>
 <script>
 const API='https://script.google.com/macros/s/AKfycbzCsnzXV-K4JPtW9dLy1KDJ1TGmwSzg8_sgl81AlsLZm8wJhBAC61kUM4eL72jtf6XE/exec'; // Paste the Apps Script /exec URL here for live use
 const $=s=>document.querySelector(s), modal=$('dialog'), esc=s=>String(s??'').replace(/[&<>"']/g,x=>'&#'+x.charCodeAt(0)+';')
@@ -517,7 +607,64 @@ function navigate(i){
  if(inNav)$('nav .active')?.focus?.({preventScroll:true})
  if(!modal.open && !inNav && typeof window.scrollTo==='function')window.scrollTo(0,0)
 }
+function dailyYear(d){
+ return Number(d.slice(0,4))-(d.slice(5,7)==='01'?1:0)
+}
+function dailyModel(source,year,kind,selectedOffice='',place=''){
+ const dates=Array.from({length:13},(_,i)=>new Date(Date.UTC(year,11,23+i)).toISOString().slice(0,10))
+ const names=towns.filter(t=>t!=='Tarlac City').concat('Tarlac City').filter(t=>!place||t===place)
+ const counts=names.map(()=>dates.map(()=>0)),daily=dates.map(()=>0)
+ for(const r of source){
+  if(r.type!==kind||(selectedOffice&&r.office!==selectedOffice))continue
+  const i=names.indexOf(r.town),j=dates.indexOf(r.date)
+  if(i<0||j<0)continue
+  counts[i][j]++;daily[j]++
+ }
+ const add=a=>a.reduce((x,y)=>x+y,0)
+ return {dates,names,counts,daily,totals:counts.map(add),total:add(daily)}
+}
+function dailyTable(m,kind){
+ const title=esc(kind)+' · '+fmt(m.dates[0],true)+' – '+fmt(m.dates.at(-1),true)
+ const heads=m.dates.map(d=>'<th scope=col><small>'+ (d.slice(5,7)==='12'?'Dec':'Jan')+'</small> '+Number(d.slice(8))+'</th>').join('')
+ const body=m.names.map((name,i)=>'<tr><th scope=row>'+esc(name)+'</th>'+m.counts[i].map((v,j)=>v?'<td class=hit>'+v+'</td>':'<td aria-label="0">–</td>').join('')+'<td>'+m.totals[i]+'</td></tr>').join('')
+ return '<table class=dailySheet aria-label="'+title+'"><thead><tr><th scope=col>Municipality / City</th>'+heads+'<th scope=col>Total</th></tr></thead><tbody>'+body+'</tbody><tfoot><tr><th scope=row>Total</th>'+m.daily.map(v=>'<th>'+v+'</th>').join('')+'<th>'+m.total+'</th></tr></tfoot></table>'
+}
+function openDaily(){
+ if(tab!==0||!ready)return
+ const panel=$('#dailyPanel'),type=$('#dailyType'),year=$('#dailySeason')
+ if(panel.open)return closeDaily()
+ const latest=dailyYear(today()),preferred=from||to?dailyYear(from||to):Number(year.value)||latest
+ const seasons=[...new Set([latest,latest-1,preferred,...rows.map(r=>dailyYear(r.date))])].sort((a,b)=>b-a)
+ year.innerHTML=seasons.map(y=>'<option value="'+y+'" '+(preferred===y?'selected':'')+'>'+y+' – '+(y+1)+'</option>').join('')
+ type.innerHTML=options(types,type.value||types[0])
+ drawDaily()
+ $('#dailyOpen').setAttribute('aria-expanded','true')
+ panel.showModal()
+}
+function closeDaily(){
+ const panel=$('#dailyPanel')
+ if(!panel.open||panel.classList.contains('leaving'))return
+ function finish(){
+  panel.classList.remove('leaving');panel.close()
+  $('#dailyOpen').setAttribute('aria-expanded','false')
+  $('#dailyOpen').focus({preventScroll:true})
+ }
+ if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return finish()
+ panel.classList.add('leaving')
+ setTimeout(finish,295)
+}
+function drawDaily(){
+ const kind=$('#dailyType').value,year=Number($('#dailySeason').value)
+ const m=dailyModel(rows,year,kind,office,town)
+ $('#dailyScope').textContent=[fmt(m.dates[0],true)+' – '+fmt(m.dates.at(-1),true),office||'All reporting offices',town||'All locations',from||to?'Full campaign regardless of Overview dates':''].filter(Boolean).join(' · ')
+ $('#dailyCount').innerHTML='<b>'+m.total+'</b> '+(m.total===1?'incident':'incidents')
+ $('#dailyGrid').innerHTML=dailyTable(m,kind)
+}
+
 function render(){
+ $('#dailyOpen').hidden=tab!==0||!ready
+ if($('#dailyPanel').open)drawDaily()
+
 if(lastSection!==tab){
 $('nav').innerHTML=[[0,'Overview'],[4,"LDRRMO's Responses"],[1,'Incident log'],[2,'Fireworks related'],[3,'Staff / Admin']].map(([i,s])=>'<button aria-current="'+(i===tab?'page':'false')+'" class="'+(i===tab?'active':'')+'" onclick="navigate('+i+')">'+sectionIcons[i]+s+'</button>').join('')
 if($('main').classList){
@@ -602,7 +749,7 @@ function printTable(head,body,widths,numeric=[],total=null){
 }
 function preparePaper(){
  const section=$('#printScope').value||'auto'
- const scope=section==='auto'?(['full','log','fire','full','offices'][tab]):section
+ const scope=$('#dailyPanel').open?'full':section==='auto'?(['full','log','fire','full','offices'][tab]):section
  const headings={full:'Situational report',log:'Emergency response and incident log',fire:'Fireworks-related injuries',offices:'Responses by reporting office'}
  const stamp=new Date().toLocaleString('en-PH',{timeZone:'Asia/Manila',dateStyle:'medium',timeStyle:'short'})
  const mast='<div class=mast>'+$('.badge').outerHTML+'<div>Province of Tarlac<b>Tarlac Provincial Disaster Risk Reduction &amp; Management Office</b>'+headings[scope]+' · Printed '+esc(stamp)+' PHT</div></div>'
@@ -610,6 +757,10 @@ function preparePaper(){
  const alert=!API?'<p class=warn>DEMO DATA · For illustration only</p>':$('#status').textContent.includes('Update failed')?'<p class=warn>Refresh failed. Figures reflect the previous successful load.</p>':''
  const paper=$('#paper')
  if(!ready){paper.innerHTML=mast+'<p>Reports are unavailable. Refresh the dashboard before printing.</p>';return false}
+ if($('#dailyPanel').open){
+  paper.innerHTML=mast+title+alert+'<h2>'+esc($('#dailyType').value)+' · Daily incidents by municipality</h2><p>'+esc($('#dailyScope').textContent)+'</p>'+$('#dailyGrid').innerHTML+'<p>Each approved incident counts once. A dash means no reports.</p>'
+  return true
+ }
  const filtered=tab<2&&scope!=='offices'&&scope!=='fire'
  if(filtered&&from&&to&&from>to){paper.innerHTML='<p>Check the selected date range.</p>';return false}
  const q=filtered&&tab===1?query:''
