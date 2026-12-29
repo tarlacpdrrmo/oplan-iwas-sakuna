@@ -373,7 +373,7 @@ const types=['Road Crash Accident/Vehicular Accident','Medical Emergency']
 function incidentType_(t){
  return ['Road Crash Accident','Vehicular Incident','Vehicular Accident'].includes(t)?types[0]:t
 }
-let combinedService=false
+let autoPublish=false,combinedService=false
 function sendType(t){return !combinedService&&t===types[0]?'Road Crash Accident':t}
 function publicRows(list){return list.map(r=>({...r,type:incidentType_(r.type)}))}
 const kinds='Whistle Bomb|Kwitis|Pla pla|Five Star|Kingkong|Fountain|Sprikitik|Yakult|Boga|Time Bomb|3 Star Firecracker|Other|Unknown'.split('|')
@@ -409,7 +409,7 @@ function directory(){
 }
 function acknowledgments(){
  const recent=receipts.filter(x=>x.office===office&&!rows.some(r=>r.code===x.code))
- return recent.length?'<article class=officeTitle><h3>Submission receipts on this page</h3><small>These codes have not appeared in the public log. Save them before reloading. They are excluded from totals.</small>'+recent.map(r=>'<div class=receipt>'+esc(r.code)+'</div>').join('')+'</article>':''
+ return recent.length?'<article class=officeTitle><h3>Submission receipts on this page</h3><small>These codes are missing from the current public view. Refresh or check their status using Private incident details.</small>'+recent.map(r=>'<div class=receipt>'+esc(r.code)+'</div>').join('')+'</article>':''
 }
 
 const sectionIcons=["<svg class=\"btnIcon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M3 3H10V10H3Z M14 3H21V10H14Z M3 14H10V21H3Z M14 14H21V21H14Z\"/></svg>","<svg class=\"btnIcon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M8 4H4V21H20V4H16 M8 3H16V7H8Z M8 12H16 M8 16H14\"/></svg>","<svg class=\"btnIcon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M12 2V7 M12 17V22 M2 12H7 M17 12H22 M5 5L8 8 M16 16L19 19 M5 19L8 16 M16 8L19 5 M12 11V13\"/></svg>","<svg class=\"btnIcon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M12 2L21 6V12Q21 18 12 22Q3 18 3 12V6Z M8 12L11 15L16 9\"/></svg>","<svg class=\"btnIcon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M3 21H21 M5 21V4H15V21 M15 10H20V21 M9 8H11 M9 12H11 M9 21V17H11V21\"/></svg>"]
@@ -463,7 +463,7 @@ async function detail(code){
   panel.innerHTML='<dl>'+['Code','Status','Date','Time (PHT)','Office','Location','Hospital','Operational notes','Submitted by','Type','Municipality','People','Vehicles'].map((k,i)=>'<dt>'+k+'</dt><dd>'+esc(d[i]||'—')+'</dd>').join('')+'</dl>'
   if(userRole==='Administrator'){
    const form=document.createElement('form')
-   form.innerHTML='<label>Correct one field <select name=which></select></label> <input type=text required aria-label="New value" name=replacement> <button>Save correction</button><p class=sub>Use YYYY-MM-DD or HH:MM. Corrections return the report to Pending. Omit all patient identifiers.</p>'
+   form.innerHTML='<label>Correct one field <select name=which></select></label> <input type=text required aria-label="New value" name=replacement> <button>Save correction</button><p class=sub>Use YYYY-MM-DD or HH:MM. '+(autoPublish?'Published corrections take effect immediately. Held and rejected reports stay off the dashboard.':'Check the report status after correcting it.')+' Omit all patient identifiers.</p>'
    const select=form.elements.which,field=form.elements.replacement
    const typeSelect=document.createElement('select')
    typeSelect.setAttribute('aria-label','Correct incident type')
@@ -505,7 +505,7 @@ function drawConsole(view){
   audit:['Audit trail',['Time','Account','Action','Record','Field','Previous','New','Reason']],
   backups:['Backups',['Time','Schedule','Result','Verification']]
  }
- const hint={queue:'Pending incidents. Open a report to review it. Use Private incident details to revisit a decision.',users:'Disable an account to stop access across browsers. Your own account cannot be disabled here.',devices:'These are browser registrations, not hardware IDs. Clearing site data creates a new registration. For a lost device, disable the account. Login windows last at most 15 minutes.',audit:'Latest 75 events, Philippine time. See AuditTrail for earlier entries. Private narrative changes are masked.',backups:'Latest 12 scheduled and manual copies. Only the owner can open the private backup folder.'}
+ const hint={queue:'Only incidents awaiting review appear here. Use Private incident details and a report code to correct or reject a published report.',users:'Disable an account to stop access across browsers. Your own account cannot be disabled here.',devices:'These are browser registrations, not hardware IDs. Clearing site data creates a new registration. For a lost device, disable the account. Login windows last at most 15 minutes.',audit:'Latest 75 events, Philippine time. See AuditTrail for earlier entries. Private narrative changes are masked.',backups:'Latest 12 scheduled and manual copies. Only the owner can open the private backup folder.'}
  const labels=Object.entries(groups).map(([k,[name]])=>'<button class="'+(view===k?'primary':'')+'" onclick="drawConsole(\''+k+'\')">'+name+'</button>').join('')
  let buttons=[]
  const action=(label,fn)=>{buttons.push(fn);return '<button data-act="'+(buttons.length-1)+'">'+label+'</button>'}
@@ -751,8 +751,9 @@ function showSubmission(){
  if(!job){box.hidden=true;box.innerHTML='';return}
  const ok=job.state==='received',busy=job.state==='sending'
  box.hidden=false;box.dataset.state=job.state
- const title=busy?'Sending report…':ok?'Received · Pending review':'Save unconfirmed'
- const description=busy?'Keep this page open. Waiting for Google Sheets.':ok?'Save your report code. Only approved reports enter public totals.':'Check your connection. Retry sends the same request ID to avoid a duplicate.'
+ const receipt=job.status==='Approved'?'Published':job.status==='Rejected'?'Rejected · Not public':job.status==='Pending'?'Received · Pending review':'Report received'
+ const title=busy?'Sending report…':ok?receipt:'Save unconfirmed'
+ const description=busy?'Keep this page open. Waiting for Google Sheets.':ok?'Save your code. Contact PDRRMO with this code for corrections.':'Check your connection. Retry sends the same request ID to avoid a duplicate.'
  box.innerHTML='<div><b>'+title+'</b> '+(ok?'<strong>'+esc(job.code)+'</strong>':'')+'<div>'+esc(job.office)+' · '+esc(job.type)+'</div><small>'+description+'</small></div><div class="pair">'+(busy?'':ok?'<button onclick="dismissSubmission()">Dismiss</button>':'<button class="primary" onclick="retrySubmission()">Retry</button><button onclick="dismissSubmission()">Dismiss</button>')+'</div>'
 }
 function dismissSubmission(){
@@ -780,10 +781,11 @@ async function sendJob(job){
  if(!/^ISK-[A-F0-9]{12}$/.test(result?.code||'')){
   job.state='unknown';showSubmission();return
  }
- job.state='received';job.code=result.code;delete job.payload
+ job.state='received';job.status=result.status;job.code=result.code;delete job.payload
  receipts.push({code:job.code,office:job.office})
  showSubmission()
- if(office===job.office&&!modal.open&&tab<2)render()
+ if(job.status==='Approved')await refresh(true)
+ else if(office===job.office&&!modal.open&&tab<2)render()
 }
 function submitInBackground(data,id){
  if(sendingJob&&sendingJob.state!=='received')return
@@ -804,7 +806,7 @@ if(sendingJob&&sendingJob.state!=='received'){$('#sendingBox').focus();return}
 $('#heading').textContent='Report an incident'
 const pick=(name,title,values)=>'<label>'+title+'<select required name="'+name+'"><option value="">Choose…</option>'+options(values)+'</select></label>'
 const count=(name,title,min,optional=false)=>'<label>'+title+'<input type=number inputmode=numeric min='+min+' max=9999 name='+name+(optional?'':' required')+'></label>'
-$('#body').innerHTML='<p class=notice>For records only. No emergency response is dispatched. Record operational facts only. Do not enter patient names, phone numbers, home addresses, IDs, diagnoses or details that could identify anyone. Exact time, location, hospital, remarks and encoder email are restricted to authorized staff.</p><form><div class=fields><label class=wide>Reporting office<input readonly name=office value="'+esc(assignedOffice)+'"><small>Assigned to your signed-in account</small></label>'+pick('town','Incident location',towns)+pick('type','Incident type',types)+'<label>Incident date (PHT)<input name=date type=date required max="'+today().slice(0,10)+'"></label><label>Time (PHT)<input required name=time type=time></label><label class=wide>Barangay and public landmark · private<input name=place required maxlength=160></label>'+count('people','Individuals involved',1)+count('vehicles','Vehicles · blank if unknown',0,true)+'<label class=wide>Receiving hospital(s) · private<input name=hospital required maxlength=180 placeholder="Hospital name, None or Unknown"></label><label class=wide>Response / remarks · optional, private<textarea name=notes maxlength=500 placeholder="Response actions only. No patient identifiers."></textarea></label><label class=wide><input type=checkbox required name=privacy style="display:inline;width:18px;min-height:18px;vertical-align:middle"> I checked these fields for patient identifiers and removed them.</label></div><p role=alert id=err></p><button class=primary>Submit incident</button></form>'
+$('#body').innerHTML='<p class=notice>For records only. No emergency response is dispatched. '+(autoPublish?'The public summary will be published immediately after saving. Check the date, time, municipality and counts before submitting. ':'')+'Record operational facts only. Do not enter patient names, phone numbers, home addresses, IDs, diagnoses or details that could identify anyone. Exact time, location, hospital, remarks and encoder email are restricted to authorized staff.</p><form><div class=fields><label class=wide>Reporting office<input readonly name=office value="'+esc(assignedOffice)+'"><small>Assigned to your signed-in account</small></label>'+pick('town','Incident location',towns)+pick('type','Incident type',types)+'<label>Incident date (PHT)<input name=date type=date required max="'+today().slice(0,10)+'"></label><label>Time (PHT)<input required name=time type=time></label><label class=wide>Barangay and public landmark · private<input name=place required maxlength=160></label>'+count('people','Individuals involved',1)+count('vehicles','Vehicles · blank if unknown',0,true)+'<label class=wide>Receiving hospital(s) · private<input name=hospital required maxlength=180 placeholder="Hospital name, None or Unknown"></label><label class=wide>Response / remarks · optional, private<textarea name=notes maxlength=500 placeholder="Response actions only. No patient identifiers."></textarea></label><label class=wide><input type=checkbox required name=privacy style="display:inline;width:18px;min-height:18px;vertical-align:middle"> I checked these fields for patient identifiers and removed them.</label></div><p role=alert id=err></p><button class=primary>Submit incident</button></form>'
 modal.showModal()
 let id=crypto.randomUUID()
 $('form').onsubmit=async e=>{
@@ -819,7 +821,7 @@ if(!API){rows.push({office:data.office,code:result.code,type:data.type,town:data
 viewOffice(offices.indexOf(data.office))
 if(!e.target.isConnected)return
 $('#heading').textContent=API?'Report received':'Demo report added'
-$('#body').innerHTML='<p class=num style="font-size:23px"><span class=success aria-hidden=true>✓</span>'+esc(result.code)+'</p><p>'+esc(data.office)+' · Save this code. '+(API?'Once approved, the report will appear in the public incident log.':'Find your entry in the incident log until you reload.')+'</p><br><button class=primary onclick="modal.close()">View office responses</button>'
+$('#body').innerHTML='<p class=num style="font-size:23px"><span class=success aria-hidden=true>✓</span>'+esc(result.code)+'</p><p>'+esc(data.office)+' · Save this code. '+(API?'Check the incident log for your report.':'Find your entry in the incident log until you reload.')+'</p><br><button class=primary onclick="modal.close()">View office responses</button>'
 }
 }
 async function request(opts={},fresh=false){let r=await fetch(API+(fresh?'?fresh=1':''),{cache:'no-store',signal:AbortSignal.timeout(30000),...opts});if(!r.ok)throw Error();return r.json()}
@@ -828,7 +830,7 @@ async function refresh(fresh=false){
 const current=++refreshNumber
 try{let d=await request({},fresh);if(current!==refreshNumber)return
 if(!Array.isArray(d.rows)||!Array.isArray(d.fires))throw Error()
-adminClient=d.officeLogin?d.adminClient||'':'';combinedService=d.combinedTypes===true;rows=publicRows(d.rows);fires=d.fires;pho=d.pho||null;ready=true
+adminClient=d.officeLogin?d.adminClient||'':'';autoPublish=d.autoPublish===true;combinedService=d.combinedTypes===true;rows=publicRows(d.rows);fires=d.fires;pho=d.pho||null;ready=true
 const asOf=ms=>Number.isFinite(ms)?new Date(ms+28800000).toISOString().slice(11,16):today().slice(11)
 $('#status').innerHTML='<span class=tag>Incidents '+asOf(d.incidentAsOf)+' · PHO '+asOf(d.phoAsOf)+' PHT</span> <button onclick="refresh(true)">Refresh</button>'
 let focus=document.activeElement.id==='search';render();if(focus)$('#search').focus()
