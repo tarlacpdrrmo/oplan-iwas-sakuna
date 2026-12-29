@@ -153,6 +153,10 @@ header .wrap{gap:12px}
 }
 dialog:has(#ops){width:min(1180px,96%)}.opsTable{overflow:auto;max-height:56vh}.opsTable th{position:sticky;top:0}.opsTable td{max-width:230px;min-width:110px;white-space:normal;overflow-wrap:anywhere}.opsTable button{margin:3px}#detail dt{color:#79400d;font-size:13px;font-weight:bold}#detail dd{margin:0 0 10px;overflow-wrap:anywhere}#lookup input{max-width:100%}#detail button{margin:4px}
 @media print{dialog,dialog[open],#ops,#detail{display:none!important}}
+#dailyType{width:min(365px,100%)}
+.dailyOptions label:first-child{max-width:100%}
+.rank span,#records td[data-label="Incident type"]{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:850px){.dailyOptions label:first-child{grid-column:1/-1}#dailyType{width:100%}#dailyCount{justify-self:end}.dailyPrint{grid-column:1/-1;padding:5px;min-height:36px}}
 </style>
 <style>
 .dailyHandle[hidden],body:has(dialog[open])>#dailyOpen{display:none}
@@ -359,7 +363,13 @@ const API='https://script.google.com/macros/s/AKfycbzCsnzXV-K4JPtW9dLy1KDJ1TGmwS
 const $=s=>document.querySelector(s), modal=$('dialog'), esc=s=>String(s??'').replace(/[&<>"']/g,x=>'&#'+x.charCodeAt(0)+';')
 const towns='Anao|Bamban|Camiling|Capas|Concepcion|Gerona|La Paz|Mayantoc|Moncada|Paniqui|Pura|Ramos|San Clemente|San Jose|San Manuel|Santa Ignacia|Tarlac City|Victoria'.split('|')
 const offices=['Tarlac PDRRMO','Tarlac City CDRRMO (City Rescue)',...towns.filter(t=>t!=='Tarlac City').map(t=>t+' MDRRMO')]
-const types=['Road Crash Accident','Medical Emergency','Vehicular Incident']
+const types=['Road Crash Accident/Vehicular Accident','Medical Emergency']
+function incidentType_(t){
+ return ['Road Crash Accident','Vehicular Incident','Vehicular Accident'].includes(t)?types[0]:t
+}
+let combinedService=false
+function sendType(t){return !combinedService&&t===types[0]?'Road Crash Accident':t}
+function publicRows(list){return list.map(r=>({...r,type:incidentType_(r.type)}))}
 const kinds='Whistle Bomb|Kwitis|Pla pla|Five Star|Kingkong|Fountain|Sprikitik|Yakult|Boga|Time Bomb|3 Star Firecracker|Other|Unknown'.split('|')
 const base={'Tarlac City':6,Concepcion:6,Capas:2,Moncada:2,'La Paz':2,Bamban:1,Paniqui:1}
 let rows=API?[]:['24 11:30 1','24 21:50 1','25 00:09 0','25 00:27 0','25 00:43 1','27 22:40 0','28 22:08 0'].map((r,i)=>{let [d,time,t]=r.split(' ');return {code:'DEMO-00'+(i+1),date:'2025-12-'+d,time,type:types[t],town:i===4?'Gerona':'Tarlac City',people:1,vehicles:null}})
@@ -443,17 +453,20 @@ async function detail(code){
  try{
   const r=await privateCall({action:'details',code})
   if(!r||!panel.isConnected)return
-  const d=r.details
+  const d=r.details,oldType=d[9];d[9]=incidentType_(oldType)
   panel.innerHTML='<dl>'+['Code','Status','Date','Time (PHT)','Office','Location','Hospital','Operational notes','Submitted by','Type','Municipality','People','Vehicles'].map((k,i)=>'<dt>'+k+'</dt><dd>'+esc(d[i]||'—')+'</dd>').join('')+'</dl>'
   if(userRole==='Administrator'){
    const form=document.createElement('form')
    form.innerHTML='<label>Correct one field <select name=which></select></label> <input type=text required aria-label="New value" name=replacement> <button>Save correction</button><p class=sub>Use YYYY-MM-DD or HH:MM. Corrections return the report to Pending. Omit all patient identifiers.</p>'
    const select=form.elements.which,field=form.elements.replacement
+   const typeSelect=document.createElement('select')
+   typeSelect.setAttribute('aria-label','Correct incident type')
+   typeSelect.innerHTML=options(types,d[9]);field.after(typeSelect)
    const choices=[[3,2,'Date'],[4,3,'Time'],[5,9,'Type'],[6,10,'Municipality'],[7,11,'People'],[8,12,'Vehicles'],[9,5,'Location'],[10,6,'Hospital'],[11,7,'Remarks']]
    choices.forEach(([c,i,k],j)=>select.add(new Option(k,j)))
-   select.onchange=()=>{const [c,i]=choices[+select.value];field.value=d[i];field.required=![8,11].includes(c)}
+   select.onchange=()=>{const [c,i]=choices[+select.value];field.hidden=c===5;field.disabled=c===5;typeSelect.hidden=c!==5;typeSelect.disabled=c!==5;field.value=d[i];field.required=![5,8,11].includes(c)}
    select.onchange()
-   form.onsubmit=e=>{e.preventDefault();const [col,i]=choices[+select.value];changeAccess({action:'correct',code,previous:d[i],col,value:field.value,status:d[1],next:'Correct '+select.selectedOptions[0].text})}
+   form.onsubmit=e=>{e.preventDefault();const [col,i]=choices[+select.value];changeAccess({action:'correct',code,previous:col===5?oldType:d[i],col,value:col===5?sendType(typeSelect.value):field.value,status:d[1],next:'Correct '+select.selectedOptions[0].text})}
    panel.appendChild(form)
    for(const next of ['Approved','Rejected','Pending'].filter(x=>x!==d[1])){
     const btn=document.createElement('button');btn.textContent='Set '+next
@@ -474,7 +487,7 @@ async function loadConsole(view='queue'){
   const d=await privateCall({action:'console'})
   if(!el.isConnected||!d)return
   if(!Array.isArray(d.users))throw Error()
-  privateState=d;drawConsole(view)
+  d.queue.forEach(r=>r[2]=incidentType_(r[2]));privateState=d;drawConsole(view)
  }catch{el.textContent='Unable to load the admin console. Check the deployed Apps Script version and sign in again.'}
 }
 function drawConsole(view){
@@ -735,7 +748,7 @@ let data=Object.fromEntries(new FormData(e.target))
 if(data.date+'T'+data.time>today()||data.date<'2000-01-01'||!data.place.trim()||!data.hospital.trim()){$('#err').textContent='Check the date, time, location and hospital. Future dates are unavailable.';return}
 let btn=e.target.querySelector('button');btn.disabled=true;btn.textContent='Saving…'
 try{
-let result=API?await request({method:'POST',body:JSON.stringify({...data,id,token:adminToken})}):{code:'DEMO-'+id.slice(0,8).toUpperCase()}
+let result=API?await request({method:'POST',body:JSON.stringify({...data,type:sendType(data.type),id,token:adminToken})}):{code:'DEMO-'+id.slice(0,8).toUpperCase()}
 if(result.error==='login'){adminToken='';adminNotice='Sign in again to file your report.';modal.close();navigate(3);return}
 if(result.error==='privacy'){$('#err').textContent='Confirm that the form contains no patient identifiers.';btn.disabled=false;btn.textContent='Submit incident';return}
 if(!result.code)throw Error()
@@ -751,7 +764,7 @@ $('#body').innerHTML='<p class=num style="font-size:23px"><span class=success ar
 async function request(opts={}){let r=await fetch(API,{cache:'no-store',signal:AbortSignal.timeout(30000),...opts});if(!r.ok)throw Error();return r.json()}
 async function refresh(){
 try{let d=await request();if(!Array.isArray(d.rows)||!Array.isArray(d.fires))throw Error()
-adminClient=d.officeLogin?d.adminClient||'':'';rows=d.rows;fires=d.fires;pho=d.pho||null;ready=true
+adminClient=d.officeLogin?d.adminClient||'':'';combinedService=d.combinedTypes===true;rows=publicRows(d.rows);fires=d.fires;pho=d.pho||null;ready=true
 $('#status').innerHTML='<span class=tag>Updated '+today().slice(11)+' PHT</span> <button onclick="refresh()">Refresh</button>'
 let focus=document.activeElement.id==='search';render();if(focus)$('#search').focus()
 }catch{$('#status').innerHTML='<span class="tag sample">'+(ready?'Update failed · showing previous data':'Unable to load reports')+'</span> <button onclick="refresh()">Retry</button>'}}
