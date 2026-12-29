@@ -223,6 +223,14 @@ body:has(#dailyPanel[open]){overflow:hidden}
  #paper .dailySheet tr>:first-child{text-align:left;padding-left:1mm;width:20%}
  #paper .dailySheet tfoot th{border-top:1.4pt solid #222}
 }
+
+#dailyLeader{margin:0 24px 12px;padding:8px 12px;border-radius:8px;border-left:4px solid #f87818;background:#fff3e5;color:#833100;font-size:14px;font-weight:700;max-height:12vh;overflow:auto}
+#dailyGrid .topLocation th:first-child{background:#ffebd6;color:#873300;box-shadow:inset 4px 0 #f87818}
+#paper .dailySheet .topLocation th{font-weight:bold;background:#ffecd8}
+#dailyCard .dailyOptions select{max-width:100%;min-width:0}
+@media(max-width:1080px){.dailyOptions{gap:8px}.officePick{max-width:240px}}
+@media(max-width:850px){.officePick{grid-column:1/-1;max-width:none}#dailyLeader{margin:0 10px 7px;font-size:13px;padding:6px 8px}#dailyScope{font-size:12px}.dailyOptions label{font-size:12px}}
+@media(max-height:650px){#dailyCard{overflow:auto;display:block}#dailyGrid{max-height:60dvh}}
 </style>
 
 <!-- DM Sans license
@@ -331,18 +339,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  <button class="dailyHandle" aria-label="Close daily incidents" onclick="closeDaily()"><span>Daily incidents</span><b aria-hidden="true">›</b></button>
  <section id="dailyCard">
   <div class="line dailyHead">
-   <div><small>OVERVIEW &nbsp; / &nbsp; INCIDENT TYPE</small><h2 id="dailyTitle">Daily incidents by municipality</h2></div>
+   <div><small>OVERVIEW &nbsp; / &nbsp; DAILY INCIDENTS</small><h2 id="dailyTitle">Incident responses by location</h2></div>
    <button class="x" onclick="closeDaily()" aria-label="Close table">×</button>
   </div>
   <div class="dailyOptions">
-   <label>Incident type<select autofocus id="dailyType" onchange="drawDaily()"></select></label>
+   <label class="officePick">Responding office<select autofocus id="dailyOffice" onchange="drawDaily()"></select></label>
+   <label>Incident type<select id="dailyType" onchange="drawDaily()"></select></label>
    <label>Campaign<select id="dailySeason" onchange="drawDaily()"></select></label>
    <div id="dailyCount" aria-live="polite"></div>
    <button onclick="printReport()" class="dailyPrint">Print table</button>
   </div>
   <div id="dailyScope"></div>
+  <div id="dailyLeader" role="status"></div>
   <div id="dailyGrid" role="region" aria-label="Daily incident counts, scroll for more dates" tabindex="0"></div>
-  <div class="dailyFoot">Each approved incident counts once. A dash means no reports. Dates are in Philippine time.</div>
+  <div class="dailyFoot">Counts use the reporting office and incident location. A dash means no approved reports. Dates are in Philippine time.</div>
  </section>
 </dialog>
 <script>
@@ -615,7 +625,7 @@ function dailyModel(source,year,kind,selectedOffice='',place=''){
  const names=towns.filter(t=>t!=='Tarlac City').concat('Tarlac City').filter(t=>!place||t===place)
  const counts=names.map(()=>dates.map(()=>0)),daily=dates.map(()=>0)
  for(const r of source){
-  if(r.type!==kind||(selectedOffice&&r.office!==selectedOffice))continue
+  if(!types.includes(kind)||r.type!==kind||(selectedOffice&&r.office!==selectedOffice))continue
   const i=names.indexOf(r.town),j=dates.indexOf(r.date)
   if(i<0||j<0)continue
   counts[i][j]++;daily[j]++
@@ -626,17 +636,22 @@ function dailyModel(source,year,kind,selectedOffice='',place=''){
 function dailyTable(m,kind){
  const title=esc(kind)+' · '+fmt(m.dates[0],true)+' – '+fmt(m.dates.at(-1),true)
  const heads=m.dates.map(d=>'<th scope=col><small>'+ (d.slice(5,7)==='12'?'Dec':'Jan')+'</small> '+Number(d.slice(8))+'</th>').join('')
- const body=m.names.map((name,i)=>'<tr><th scope=row>'+esc(name)+'</th>'+m.counts[i].map((v,j)=>v?'<td class=hit>'+v+'</td>':'<td aria-label="0">–</td>').join('')+'<td>'+m.totals[i]+'</td></tr>').join('')
+ const high=Math.max(...m.totals,0)
+ const body=m.names.map((name,i)=>'<tr'+(high&&m.totals[i]===high?' class="topLocation"':'')+'><th scope=row>'+esc(name)+'</th>'+m.counts[i].map((v,j)=>v?'<td class=hit>'+v+'</td>':'<td aria-label="0">–</td>').join('')+'<td>'+m.totals[i]+'</td></tr>').join('')
  return '<table class=dailySheet aria-label="'+title+'"><thead><tr><th scope=col>Municipality / City</th>'+heads+'<th scope=col>Total</th></tr></thead><tbody>'+body+'</tbody><tfoot><tr><th scope=row>Total</th>'+m.daily.map(v=>'<th>'+v+'</th>').join('')+'<th>'+m.total+'</th></tr></tfoot></table>'
 }
 function openDaily(){
  if(tab!==0||!ready)return
  const panel=$('#dailyPanel'),type=$('#dailyType'),year=$('#dailySeason')
  if(panel.open)return closeDaily()
- const latest=dailyYear(today()),preferred=from||to?dailyYear(from||to):Number(year.value)||latest
+ const picker=$('#dailyOffice')
+ const selected=office||(picker.innerHTML?picker.value:offices[0])
+ picker.innerHTML='<option value="">All reporting offices</option>'+options(offices,selected)
+ const category=types.includes(type.value)?type.value:types[0]
+ const latest=2026,preferred=Number(year.value)||latest
  const seasons=[...new Set([latest,latest-1,preferred,...rows.map(r=>dailyYear(r.date))])].sort((a,b)=>b-a)
  year.innerHTML=seasons.map(y=>'<option value="'+y+'" '+(preferred===y?'selected':'')+'>'+y+' – '+(y+1)+'</option>').join('')
- type.innerHTML=options(types,type.value||types[0])
+ type.innerHTML=options(types,category)
  drawDaily()
  $('#dailyOpen').setAttribute('aria-expanded','true')
  panel.showModal()
@@ -655,8 +670,12 @@ function closeDaily(){
 }
 function drawDaily(){
  const kind=$('#dailyType').value,year=Number($('#dailySeason').value)
- const m=dailyModel(rows,year,kind,office,town)
- $('#dailyScope').textContent=[fmt(m.dates[0],true)+' – '+fmt(m.dates.at(-1),true),office||'All reporting offices',town||'All locations',from||to?'Full campaign regardless of Overview dates':''].filter(Boolean).join(' · ')
+ const selected=$('#dailyOffice').value||''
+ const m=dailyModel(rows,year,kind,selected)
+ const peak=Math.max(...m.totals)
+ const leaders=m.names.filter((name,i)=>m.totals[i]===peak)
+ $('#dailyLeader').textContent=!peak?'No approved responses for this office, type and campaign.':(leaders.length===1?'Most responses in '+leaders[0]+' · '+peak+' of '+m.total:'Tied for most responses · '+leaders.join(', ')+' · '+peak+' each')
+ $('#dailyScope').textContent=[fmt(m.dates[0],true)+' – '+fmt(m.dates.at(-1),true),selected||'All reporting offices','All 18 locations','Full campaign'].filter(Boolean).join(' · ')
  $('#dailyCount').innerHTML='<b>'+m.total+'</b> '+(m.total===1?'incident':'incidents')
  $('#dailyGrid').innerHTML=dailyTable(m,kind)
 }
@@ -758,7 +777,7 @@ function preparePaper(){
  const paper=$('#paper')
  if(!ready){paper.innerHTML=mast+'<p>Reports are unavailable. Refresh the dashboard before printing.</p>';return false}
  if($('#dailyPanel').open){
-  paper.innerHTML=mast+title+alert+'<h2>'+esc($('#dailyType').value)+' · Daily incidents by municipality</h2><p>'+esc($('#dailyScope').textContent)+'</p>'+$('#dailyGrid').innerHTML+'<p>Each approved incident counts once. A dash means no reports.</p>'
+  paper.innerHTML=mast+title+alert+'<h2>'+esc($('#dailyType').value)+' · Incident responses by location</h2><p>'+esc($('#dailyScope').textContent)+'</p><p><b>'+esc($('#dailyLeader').textContent)+'</b></p>'+$('#dailyGrid').innerHTML+'<p>Counts use the reporting office and incident location. A dash means no approved reports.</p>'
   return true
  }
  const filtered=tab<2&&scope!=='offices'&&scope!=='fire'
