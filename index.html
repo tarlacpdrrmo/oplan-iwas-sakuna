@@ -63,7 +63,7 @@ nav .btnIcon{width:17px;height:17px;vertical-align:-3px}
 .offices button{border-radius:14px;padding:18px;min-height:72px}
 .offices button .tag{transition:background .17s,color .17s}
 dialog{padding:26px;border-radius:22px;box-shadow:0 24px 84px #0004;max-height:90dvh}
-dialog::backdrop{background:#171410a8;backdrop-filter:blur(4px)}
+dialog::backdrop{background:#171410a8}
 dialog .x{width:44px;border-radius:50%;background:#f5f4f1;box-shadow:none;font-size:24px}
 form button.primary{width:100%}
 .notice{font-size:14px;background:#fff4e9}
@@ -91,10 +91,7 @@ body button:not(:disabled):active,body button:not(:disabled):not(.active):hover:
  form button:disabled:before{animation:spin .85s linear infinite}
  .success{animation:enter .25s var(--ease)}
  nav button.active:after{animation:reveal .22s var(--ease)}
- .arrive #out>*,.arrive .offices button{animation:enter .22s var(--ease) backwards}
- .arrive #out>:nth-child(2){animation-delay:35ms}
- .arrive .col i{transform-origin:bottom;animation:rise .4s var(--ease) backwards}
- .arrive .rail i{transform-origin:left;animation:reveal .4s var(--ease) backwards}
+ .arrive .stats,.arrive .officeTitle{animation:enter .16s var(--ease) backwards}
 }
 @media(max-width:1230px){nav{order:3;width:100%}header .wrap{gap:10px}}
 @media(max-width:700px){.fields input,.fields textarea,.fields select,.filters input,.filters select,#search{font-size:16px}dialog{padding:18px}h2{font-size:18px}.num{font-size:32px}.brand{font-size:16px}nav button{padding:9px 4px;font-size:13px}nav .btnIcon{margin-right:4px;width:15px}.brand small{letter-spacing:0}header button.primary{font-size:13px}.btnIcon{margin-right:4px}.filters input{max-width:100%}}
@@ -163,6 +160,154 @@ dialog:has(#ops){width:min(1180px,96%)}.opsTable{overflow:auto;max-height:56vh}.
 #sendingBox strong{display:inline-block;background:#fff0df;padding:3px 8px;border-radius:6px}
 #sendingBox[data-state=sending] b:before{content:"";display:inline-block;width:12px;height:12px;margin-right:8px;border:2px solid #ffc794;border-top-color:#b74b08;border-radius:50%;animation:pendingSpin .75s linear infinite}
 @keyframes pendingSpin{to{transform:rotate(360deg)}}
+@media screen{
+.bySource,.tpPanel{margin-top:18px}
+.bySource{padding:17px 21px}
+.splitSources{display:grid;grid-template-columns:repeat(2,1fr);margin:12px 0}
+.splitSources>div{padding:0 18px;border-left:1px solid #ebe5df;display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 8px}
+.splitSources>div:first-child{padding-left:0;border:none}
+.splitSources span{grid-row:1/3;grid-column:2;font-size:30px;line-height:1.2;font-weight:700;color:#a43c00}
+.splitSources b{font-size:16px}
+.bySource small{font-size:13px}
+.tpScroll{overflow:auto;max-height:68vh;margin:15px 0;border:1px solid #e8e3de;border-radius:12px}
+.tpScroll table{margin:0;border-collapse:separate;border-spacing:0}
+.tpScroll th,.tpScroll td{padding:10px 13px}
+.tpScroll .number{text-align:right}
+.tpScroll th{position:sticky;top:0;background:#22201f;color:#fff;z-index:2}
+.tpScroll tr>:first-child{position:sticky;left:0;z-index:1;background:white}
+.tpScroll thead tr>:first-child{z-index:3;background:#22201f}
+.tpScroll .total td{position:sticky;bottom:0;background:#fff0df;color:#913600;font-weight:bold}
+.tpScroll tbody tr:hover:not(.total) td{background:#fff7ef}
+}
+@media screen and (max-width:1150px){header nav{gap:4px}header nav button{padding-inline:8px;font-size:14px}}
+@media screen and (max-width:950px){header nav{justify-content:safe center}}
+@media screen and (max-width:760px){.splitSources{grid-template-columns:1fr;gap:8px}.splitSources>div{border:none;padding:5px 0}.splitSources>div+div{border-top:1px solid #ebe5df}.splitSources span{font-size:24px}.bySource,.tpPanel{padding:14px}}
+@media screen and (max-width:600px){header nav button:nth-child(5){grid-column:auto}header nav{grid-template-columns:1fr 1fr}header nav button{font-size:12px;padding-inline:2px}}
+@media screen{
+ #status{display:inline-flex;gap:9px;align-items:center;flex-wrap:wrap}
+ #refreshPreview{display:inline-flex;align-items:center;gap:7px}
+ #refreshPreview svg{width:16px;height:16px}
+ #refreshPreview:disabled svg{animation:pendingSpin .7s linear infinite}
+ .asOfLine{display:block;font-weight:400;color:#655e57;font-size:13px;line-height:1.5;margin-top:5px}
+ .asOfLine b{color:#413933}
+ .stats article:first-child .asOfLine{margin-top:3px}
+ .tpScroll .tpGap{font-size:11px;color:#b5b2ad;font-weight:400;letter-spacing:0;vertical-align:middle}
+}
+@media print{#paper .tpGap{font-size:7pt;font-weight:400;color:#96928e}}
+
+.typePanel,#areaPanel{display:flex;flex-direction:column;container-type:inline-size;font-variant-numeric:tabular-nums}
+.typeBody{display:grid;grid-template-columns:42% 1fr;gap:6%;align-items:center;flex:1;padding:20px 0}
+.typeRing{width:min(100%,224px);aspect-ratio:1;border-radius:50%;background:conic-gradient(#da5705 var(--share),#272522 0);display:grid;place-items:center;justify-self:center}
+.typeRing div{width:79%;aspect-ratio:1;border-radius:50%;background:white;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#655e57;font-size:14px}
+.typeRing b{font-size:clamp(30px,8cqw,46px);line-height:1.15;color:#201e1b;letter-spacing:-.04em}
+.typeKey{font-weight:600;padding:13px 0}
+.typeKey i{display:inline-block;width:11px;height:11px;border-radius:3px;background:#da5705;margin-right:9px}
+.typeKey+.typeKey{border-top:1px solid #eeeae5}.typeKey+.typeKey i{background:#272522}
+.typeKey b{font-size:30px;margin-right:12px}.typeKey span{font-size:15px;color:#635b54}
+.caption{margin-top:auto;padding-top:12px;border-top:1px solid #eeeae5;font-size:13px;color:#655e57}
+.caption .asOfLine{margin:0}
+.placeControls{background:#f4f2ef;border-radius:11px;padding:3px;display:flex}
+.placeControls button{font-size:13px;min-height:32px;padding:5px 11px;border:none;background:none;box-shadow:none;border-radius:8px;color:#544e48}
+.placeControls button[aria-pressed=true]{background:#272522;color:white}
+.placeRows{margin:12px 0;height:280px;flex:0 0 280px;overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;scrollbar-color:#ba510f #f3eee9;padding-right:10px}
+.placeRows:focus-visible{outline:2px solid #bc4c00;outline-offset:3px;border-radius:6px}
+.placeRows::-webkit-scrollbar{width:10px}
+.placeRows::-webkit-scrollbar-track{background:#f3eee9;border-radius:10px}
+.placeRows::-webkit-scrollbar-thumb{background:#ba510f;border-radius:10px}
+@media(min-width:601px){.placeHint.mobileHint{display:none}}
+.placeHint{display:inline-block;color:#984000;font-weight:600}
+#areaPanel .caption{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px}
+@media(max-width:600px){.placeRows{height:210px;flex-basis:210px}.placeRow{gap:5px;grid-template-columns:18px minmax(96px,33%) 1fr 26px}}
+.placeRow{display:grid;grid-template-columns:22px minmax(95px,23%) 1fr 32px;align-items:center;gap:8px;min-height:35px;font-size:14px}
+.placeRow small{color:#746e68}.placeRow b{text-align:right;font-size:16px}
+.placeRow div,.placeRow i{display:block;height:9px;border-radius:12px;background:#f2f0ed}
+.placeRow i{background:#302e2b}.placeRow.leading i{background:#da5705}.leading{color:#a33c00;font-weight:700}
+@container(max-width:490px){.typeBody{grid-template-columns:1fr;gap:10px}.typeRing{width:150px}.typeKey{display:grid;grid-template-columns:1fr auto 56px;align-items:center;font-size:14px}.typeKey b{font-size:23px}.typeKey span{text-align:right}.placeControls button{padding:5px 9px}}
+
+header nav{flex-wrap:wrap;overflow:visible}
+header nav button{display:flex;align-items:center;justify-content:center;white-space:normal;text-wrap:balance;min-width:0}
+header nav button .btnIcon{flex:none}
+@media(max-width:1320px){header nav button:nth-child(4) span{max-width:19ch}header nav button{padding-inline:8px}}
+@media(max-width:1060px){header nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}header nav button{height:100%;padding:7px 4px}}
+@media(max-width:660px){header nav{grid-template-columns:repeat(2,minmax(0,1fr))}header nav button:nth-child(n){grid-column:auto;font-size:13px}header nav button .btnIcon{display:none}}
+#phoForm{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);padding-top:10px}
+#phoForm :is(p,h3){margin:0}
+#phoForm .fields{margin:0;grid-template-columns:repeat(2,minmax(0,1fr))}
+#phoForm label{display:grid;gap:6px;font-size:14px;font-weight:600;min-width:0}
+#phoForm input{display:block;width:100%;min-width:0;margin:0;box-sizing:border-box}
+#phoForm #compare{background:#fff1dc;padding:12px;border-radius:10px;font-weight:700}
+#phoForm #phoError:empty{display:none}
+#phoForm .attribution{border-top:1px solid #e5ddd5;padding-top:16px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(max-width:465px){#phoForm .fields{grid-template-columns:1fr}}
+.stats .num{font-variant-numeric:tabular-nums}
+.stats .stat{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;min-height:39px;line-height:1.3}
+.stats .scoreTitle{min-width:0;text-wrap:balance}
+.stats .stat .ico{grid-column:2;grid-row:1;justify-self:end;align-self:start}
+.stats .stat .scoreTitle{grid-column:1;grid-row:1}
+.stats article>small{display:block}
+@supports(grid-template-rows:subgrid){
+ .stats article{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:0}
+}
+@media(max-width:1150px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.stats .stat{min-height:30px;column-gap:6px}}
+@media(max-width:510px){.stats{grid-template-columns:minmax(0,1fr)}}
+.stats article,.source,.bySource,.typePanel,#areaPanel{overflow-wrap:anywhere}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+.stats article,.stats .ico,.placeRow,.splitSources>div{transition:transform .2s ease,box-shadow .2s ease,background-color .2s ease}
+.stats article:hover{transform:translateY(-3px);box-shadow:0 8px 22px #45240814}
+.stats article:hover .ico{transform:scale(1.07)}
+.placeRow:hover,.splitSources>div:hover{background:#fff4e9}
+header nav button:hover{transform:translateY(-2px);background:#38291e;color:#ffbb78}
+}
+
+.timeCard{min-width:0}.timeScroll{scrollbar-color:#c35100 #f5eee7}
+.timeScroll{overflow-x:auto}
+.timeCard .hours{gap:0;min-width:576px;margin:23px 0 34px}
+.hours button.timeBar{padding:0;border:none;background:transparent;border-radius:4px;box-shadow:none;transform:none;min-width:24px;line-height:1.25;touch-action:manipulation}
+.hours button.timeBar i{width:77%;transition:background-color .15s ease}
+.hours button.timeBar span{left:0;font-size:11px;font-weight:600}
+.hours .timeBar:is(:hover,:focus-visible){background:#fff0dc;outline-offset:-2px}
+.hours .timeBar:is(:hover,:focus-visible) i{background:#d25000!important}
+.timeCard .timeFoot{margin-top:4px;font-variant-numeric:tabular-nums}
+.hourInfo{margin:14px 0 8px;background:#fff2e4;border-radius:10px;padding:12px}
+.hourList{max-height:46dvh;overflow-y:auto;margin-top:14px;scrollbar-color:#c35100 #f5eee7}
+.hourRow{border-top:1px solid #eae5df;padding:12px 6px;overflow-wrap:anywhere}
+.hourRow b{color:#9f3b00}
+
+.typePanel .radialBody{display:flex;flex-direction:column;justify-content:center;align-items:center;flex:1;gap:22px;padding:18px 0 22px}
+.typePanel .sunArc{width:min(100%,306px);aspect-ratio:300/154}
+.typePanel .sunArc svg{display:block;width:100%;height:auto;aspect-ratio:300/154}
+.typePanel .arcKeys{display:grid;width:100%;grid-template-columns:1fr 1fr;align-items:stretch}
+.typePanel .typeKey{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;text-align:center;padding:0 8px;border:0;line-height:1.35;font-size:15px}
+.typePanel .typeKey+.typeKey{border-left:1px solid #e5e0da}
+.typePanel .typeKey i{border-radius:50%;width:10px;height:10px;margin-right:7px}
+.typePanel .typeKey b{font-size:30px;line-height:1.1;letter-spacing:-.025em;margin-right:10px}
+.typePanel .typeKey span{color:#625d56;font-weight:500;font-size:16px}
+.typePanel .typeKey strong{display:flex;align-items:center}
+@container(max-width:630px){
+.typePanel .typeKey{font-size:14px}
+.typePanel .typeKey div{max-width:155px;text-wrap:balance}
+.typePanel .arcKeys{grid-template-columns:1fr}
+.typePanel .typeKey{flex-direction:row;text-align:left;padding:10px 0}
+.typePanel .typeKey+.typeKey{border:0;border-top:1px solid #eee9e3}
+.typePanel .typeKey b{font-size:24px;margin:0}
+.typePanel .typeKey span{width:62px;text-align:right;font-size:14px}
+.typePanel .radialBody{gap:10px;padding:15px 0 8px}
+.typePanel .sunArc{max-width:260px}
+}
+
+.weekBar{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px 0;font-variant-numeric:tabular-nums}
+.weekBar button{padding:6px 12px;min-height:36px;font-size:14px;border-radius:9px}
+.weekBar button:disabled{opacity:.42;cursor:default}
+.weekBar button:not(:disabled):hover{background:#fff1e3;color:#913800}
+.weekBar b{text-align:center;font-size:15px}
+.weekBar .recent{color:#923800;border-color:#ffd0a2;background:#fff4ea}
+#dailyWeeks{padding:0 12px}
+#dailyWeeks .weekBar{margin:4px auto 8px}
+#dailyGrid table.dailySheet{min-width:570px}
+.weekStatus{font-size:14px;color:#884000;text-align:center}
+@media(max-width:650px){.weekBar b{order:-1;width:100%}.weekBar button{padding:5px 10px}.weekBar{gap:5px}#dailyPanel #dailyCard{display:block;overflow:auto}#dailyPanel #dailyGrid{max-height:51dvh}}
+#records [hidden]{display:none!important}
 </style>
 <style>
 .dailyHandle[hidden],body:has(dialog[open])>#dailyOpen{display:none}
@@ -172,7 +317,7 @@ body:has(#dailyPanel[open]){overflow:hidden}
 .dailyHandle:hover{background:#ffa652;filter:none}
 #dailyPanel{margin:auto;padding:0;background:transparent;overflow:visible;max-width:none;max-height:none;width:100%;height:100dvh;box-shadow:none;animation:none}
 #dailyPanel[open]{display:grid;place-items:center}
-#dailyPanel::backdrop{background:rgb(16 14 12 / 55%);backdrop-filter:blur(4px)}
+#dailyPanel::backdrop{background:rgb(16 14 12 / 55%)}
 #dailyCard{display:flex;flex-direction:column;width:min(1260px,calc(100% - 116px));max-height:94dvh;border-radius:20px;background:white;overflow:hidden;box-shadow:0 30px 90px #10080144;min-height:0}
 .dailyHead{background:#1d1c1b;color:white;padding:15px 24px;flex-wrap:nowrap;border-bottom:3px solid #ff8b27}
 .dailyHead small{color:#ffa456;font-size:11px;font-weight:750;letter-spacing:.14em}
@@ -220,9 +365,9 @@ body:has(#dailyPanel[open]){overflow:hidden}
 }
 @media(max-height:530px){#dailyCard{overflow:auto;display:block}#dailyGrid{max-height:62dvh}}
 @media(prefers-reduced-motion:no-preference){
- #dailyPanel[open] #dailyCard{animation:dailyIn .44s cubic-bezier(.18,.87,.24,1) both}
- #dailyPanel[open].leaving #dailyCard{animation:dailyOut .29s cubic-bezier(.5,0,.8,.35) both}
- #dailyPanel.leaving::backdrop{animation:dailyFade .29s ease both}
+ #dailyPanel[open] #dailyCard{animation:dailyIn .28s cubic-bezier(.18,.87,.24,1) both}
+ #dailyPanel[open].leaving #dailyCard{animation:dailyOut .20s cubic-bezier(.5,0,.8,.35) both}
+ #dailyPanel.leaving::backdrop{animation:dailyFade .20s ease both}
  @keyframes dailyIn{from{transform:translate3d(110vw,0,0);opacity:.25}to{transform:none;opacity:1}}
  @keyframes dailyOut{from{transform:none;opacity:1}to{transform:translate3d(110vw,0,0);opacity:.15}}
  @keyframes dailyFade{to{opacity:0}}
@@ -354,11 +499,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   </div>
   <div class="dailyOptions">
    <label>Incident type<select autofocus id="dailyType" onchange="drawDaily()"></select></label>
-   <label>Campaign<select id="dailySeason" onchange="drawDaily()"></select></label>
+   <label>Campaign<select id="dailySeason" onchange="dailyWeek=0;drawDaily()"></select></label>
    <div id="dailyCount" aria-live="polite"></div>
-   <button onclick="printReport()" class="dailyPrint">Print table</button>
+   <button onclick="printReport()" class="dailyPrint">Print all weeks</button>
   </div>
-  <div id="dailyScope"></div>
+  <div id="dailyWeeks"></div><div id="dailyScope"></div>
   <div id="dailyLeader" role="status"></div>
   <div id="dailyGrid" role="region" aria-label="Daily incident counts, scroll for more dates" tabindex="0"></div>
   <div class="dailyFoot">Each approved report counts once where the incident occurred. A dash means no approved reports. Dates are in Philippine time.</div>
@@ -380,21 +525,54 @@ const kinds='Whistle Bomb|Kwitis|Pla pla|Five Star|Kingkong|Fountain|Sprikitik|Y
 const base={'Tarlac City':6,Concepcion:6,Capas:2,Moncada:2,'La Paz':2,Bamban:1,Paniqui:1}
 let rows=API?[]:['24 11:30 1','24 21:50 1','25 00:09 0','25 00:27 0','25 00:43 1','27 22:40 0','28 22:08 0'].map((r,i)=>{let [d,time,t]=r.split(' ');return {code:'DEMO-00'+(i+1),date:'2025-12-'+d,time,type:types[t],town:i===4?'Gerona':'Tarlac City',people:1,vehicles:null}})
 let fires=[],tab=0,from='',to='',town='',query='',ready=!API
-const fmt=(d,year=false)=>new Date(d+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:year?'numeric':undefined,timeZone:'UTC'})
+const dateFormats=[false,true].map(year=>new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:year?'numeric':undefined,timeZone:'UTC'}))
+const dateLabels=new Map()
+function fmt(d,year=false){
+ const key=d+(year?'Y':'')
+ if(!dateLabels.has(key)){
+  if(dateLabels.size>=800)dateLabels.clear()
+  dateLabels.set(key,dateFormats[+!!year].format(new Date(d+'T00:00:00Z')))
+ }
+ return dateLabels.get(key)
+}
 const clock=t=>(+t.slice(0,2)%12||12)+t.slice(2,5)+(+t.slice(0,2)<12?' AM':' PM')
 const options=(list,val)=>list.map(x=>'<option '+(x===val?'selected':'')+'>'+esc(x)+'</option>').join('')
 const sum=(list,key)=>list.reduce((s,r)=>s+Number(r[key]),0)
 function group(list,key,init={},weight=false){let o={...init};for(let r of list){let k=key(r);o[k]=(o[k]||0)+(weight?r.count:1)}return o}
 const paths=['M12 3L2 21H22Z M12 10V14 M12 17V18','M15 21V18Q15 14 9 14T3 18V21 M13 7A4 4 0 1 1 5 7A4 4 0 1 1 13 7 M17 4Q23 7 17 11 M18 15Q22 16 21 21','M3 18V11L6 5H18L21 11V18H3 M3 11H21 M6 14H8 M16 14H18 M5 18V20 M19 18V20','M12 2V7 M12 17V22 M2 12H7 M17 12H22 M5 5L9 9 M15 15L19 19 M5 19L9 15 M15 9L19 5 M12 11V13']
-function card(i,label,n,note){return '<article><div class="line stat">'+label+'<span class=ico style="--ink:'+['#a43c00','#222222','#995000','#ad2718'][i]+';--bg:'+['#ffebdb','#f1efec','#fff1c6','#ffe5de'][i]+'"><svg viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.9 stroke-linecap=round stroke-linejoin=round><path d="'+paths[i]+'"/></svg></span></div><div class=num>'+n+'</div><small>'+note+'</small></article>'}
+function card(i,label,n,note){return '<article><div class="stat"><span class="scoreTitle">'+label+'</span><span aria-hidden="true" class=ico style="--ink:'+['#a43c00','#222222','#995000','#ad2718'][i]+';--bg:'+['#ffebdb','#f1efec','#fff1c6','#ffe5de'][i]+'"><svg viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.9 stroke-linecap=round stroke-linejoin=round><path d="'+paths[i]+'"/></svg></span></div><div class=num>'+n+'</div><small>'+note+'</small></article>'}
 function ranks(title,data,color='#df5600'){
 let list=Object.entries(data).sort((a,b)=>b[1]-a[1])
 return '<article><h2>'+title+'</h2>'+(list.length?list.map(([k,n])=>'<div class=rank><span>'+esc(k)+'</span><div class=rail><i style="width:'+100*n/list[0][1]+'%;background:'+color+'"></i></div><b>'+n+'</b></div>').join(''):'<p class=empty>No reports yet</p>')+'</article>'}
+
+function timeRange(h){return hourWindow(String(h).padStart(2,'0')+':00')}
+function timeText(h,n){return timeRange(h)+' PHT · '+n+' report'+(n===1?'':'s')}
+function timeChart(data){
+ const max=Math.max(...data)
+ const peak=data.flatMap((n,h)=>n===max?[timeRange(h)]:[]).join(', ')
+ const bars=data.map((n,h)=>'<button type=button class="col timeBar" aria-haspopup="dialog" aria-label="'+timeText(h,n)+'" onmouseenter="readTime(this)" onfocus="readTime(this)" onblur="restoreTime()" onclick="showHour('+h+')"><b>'+(n||'')+'</b><i style="height:'+n/max*78+'%;background:'+(n===max?'#24221f':'#aaa49d')+'"></i><span>'+(h%3?'':clock(String(h).padStart(2,'0')+':00').replace(':00 ',''))+'</span></button>').join('')
+ return '<article class=timeCard><h2>Incidents by Hour</h2><small>Philippine time · Select a bar for reports · Scroll for more hours</small><div class=timeScroll><div class="chart hours" onmouseleave="restoreTime()">'+bars+'</div></div><div class="foot timeFoot"><div id=peakLine><b>Peak hour'+(data.filter(n=>n===max).length>1?'s':'')+'</b> · '+peak+' · '+max+' report'+(max===1?'':'s')+(data.filter(n=>n===max).length>1?' each':'')+'</div><b id=timeRead hidden></b></div></article>'
+}
+function readTime(el){
+ $('#timeRead').textContent=el.getAttribute('aria-label')
+ $('#timeRead').hidden=false;$('#peakLine').hidden=true
+}
+function restoreTime(){
+ $('#timeRead').hidden=true;$('#peakLine').hidden=false
+}
+function showHour(h){
+ const selected=window.currentList.filter(r=>Number(r.time.slice(0,2))===h).sort((a,b)=>a.date.localeCompare(b.date)||a.town.localeCompare(b.town))
+ const road=selected.filter(r=>r.type===types[0]).length
+ $('#heading').textContent=timeRange(h)+' PHT'
+ $('#body').innerHTML='<div class=hourInfo><b>'+selected.length+' '+(selected.length===1?'report':'reports')+'</b> · Road crashes '+road+' · Medical emergencies '+(selected.length-road)+'</div><p class=sub>Public records show the hour only. Exact minutes are unavailable.</p><div class=hourList tabindex="0">'+(selected.map(r=>'<div class=hourRow><div><b>'+esc(r.town)+'</b> · '+fmt(r.date,true)+'</div><div>'+esc(r.type)+'</div><small>'+esc(r.office||'Unassigned')+' · '+esc(r.code)+'</small></div>').join('')||'<p>No reports match this hour and the current filters.</p>')+'</div>'+asOf(officeSource(office))
+ modal.showModal();modal.scrollTop=0
+}
 function chart(data,hour){
+if(hour)return timeChart(Object.values(data))
 let max=Math.max(...Object.values(data)),label=k=>hour?clock(String(k).padStart(2,'0')+':00').replace(':00',''):fmt(k,true)
 let peaks=Object.keys(data).filter(k=>data[k]===max).map(label)
 let entries=Object.entries(data),full=entries.length>7
-return '<article><h2>Incidents by '+(hour?'hour':'date')+'</h2><small>'+(hour?'Philippine time · 00 is midnight':full?'Dates with incidents · scroll horizontally':'Daily incident count')+'</small><div style="overflow-x:auto"><div class="chart '+(hour?'hours':'')+'" style="margin-bottom:34px;min-width:'+(hour?0:entries.length*42)+'px">'+entries.map(([k,n],i)=>'<div class=col title="'+label(k)+' · '+n+'"><b>'+(n||(!hour?'0':''))+'</b><i style="height:'+n/max*78+'%;'+(n===max?'background:'+(hour?'#1d1d1b':'#d84b00'):'')+'"></i><span>'+(hour?(i%3?'':String(k).padStart(2,'0')):fmt(k))+'</span></div>').join('')+'</div></div><div class=foot style="margin-top:4px"><b>Peak '+(hour?'hour':'date')+(peaks.length>1?'s':'')+'</b> · '+peaks.join(', ')+' · '+max+' incident'+(max===1?'':'s')+(peaks.length>1?' each':'')+'</div></article>'}
+return '<article><h2>Incidents by '+(hour?'Hour':'Date')+'</h2><small>'+(hour?'Philippine time · 00 is midnight':full?'Dates with incidents · scroll horizontally':'Daily incident count')+'</small><div style="overflow-x:auto"><div class="chart '+(hour?'hours':'')+'" style="margin-bottom:34px;min-width:'+(hour?0:entries.length*42)+'px">'+entries.map(([k,n],i)=>'<div class=col title="'+label(k)+' · '+n+'"><b>'+(n||(!hour?'0':''))+'</b><i style="height:'+n/max*78+'%;'+(n===max?'background:'+(hour?'#1d1d1b':'#d84b00'):'')+'"></i><span>'+(hour?(i%3?'':String(k).padStart(2,'0')):fmt(k))+'</span></div>').join('')+'</div></div><div class=foot style="margin-top:4px"><b>Peak '+(hour?'hour':'date')+(peaks.length>1?'s':'')+'</b> · '+peaks.join(', ')+' · '+max+' incident'+(max===1?'':'s')+(peaks.length>1?' each':'')+'</div></article>'}
 let office='',receipts=[]
 function viewOffice(i,page=1){
  office=offices[i]||''
@@ -404,7 +582,7 @@ function viewOffice(i,page=1){
 function directory(){
  const counts=group(rows,r=>r.office||'Unassigned')
  const active=offices.filter(o=>counts[o]).length
- return '<article class=officeTitle><h2>Reporting offices</h2><p class=sub>Choose the office that submitted the report, even when the incident happened elsewhere. Counts cover all dates and locations.</p><p style="margin-top:12px"><b>'+active+' of '+offices.length+' offices</b> with '+(API?'approved':'demo')+' reports · '+(counts.Unassigned||0)+' reports without a recorded office</p></article>'+
+ return '<article class=officeTitle><h2>Reporting offices</h2><p class=sub>Choose the office that submitted the report, even when the incident happened elsewhere. Counts cover all locations in the current reports.</p>'+asOf(officeSource())+'<p style="margin-top:12px"><b>'+active+' of '+offices.length+' offices</b> with '+(API?'approved':'demo')+' reports · '+(counts.Unassigned||0)+' reports without a recorded office</p></article>'+
  '<div class=offices>'+offices.map((o,i)=>'<button onclick="viewOffice('+i+')"><span>'+esc(o)+'</span><span class=tag>'+ (counts[o]||0)+'</span></button>').join('')+'</div><button onclick="viewOffice(-1)">All incident reports →</button>'
 }
 function acknowledgments(){
@@ -536,8 +714,9 @@ async function changeAccess(p,view='queue'){
 }
 document.addEventListener?.('visibilitychange',()=>{if(!document.hidden)checkAccess()})
 modal.addEventListener?.('close',()=>{if(privateState){privateState=null;$('#body').innerHTML=''}})
-setInterval(checkAccess,60000)
 
+
+setInterval(checkAccess,60000)
 function adminPanel(){
  const info=adminNotice?'<p role=status class=notice>'+esc(adminNotice)+'</p>':''
  let content
@@ -596,10 +775,11 @@ function phoNote(){
 }
 function editPHO(){
  const previous=pho?.values?.slice()
+ const useMeta=metadataEnabled,prior=[phoSource,phoAsOf]
  if(!previous){adminNotice=phoNote();navigate(3);return}
  const section=(title,labels,start)=>'<h3>'+title+'</h3><div class=fields>'+labels.map((name,i)=>'<label>'+esc(name)+'<input type=number min=0 max=9999 required step=1 inputmode=numeric value="'+previous[start+i]+'"></label>').join('')+'</div>'
- $('#heading').textContent='Update PHO totals'
- $('#body').innerHTML='<form id=phoForm><p class=notice>Enter the latest cumulative counts. Replace earlier figures, including any that are now zero. The two lists are independent.</p><p id=compare role=status style="position:sticky;top:0;background:#fff1dc;padding:12px;font-weight:700;z-index:2"></p>'+section('Municipality or city',towns,0)+section('Firework type',kinds,towns.length)+'<label>Source reference or reason<input name=reason required minlength=4 maxlength=160 placeholder="PHO bulletin or correction reference"></label><p id=phoError role=alert></p><button class=primary>Publish updated totals</button></form>'
+ $('#heading').textContent='Update Fireworks Report'
+ $('#body').innerHTML='<form id=phoForm><p class=notice>Enter cumulative figures. Both totals must match.'+(useMeta?' Source and report date are public.':'')+'</p>'+section('Municipality or city',towns,0)+section('Firework type',kinds,towns.length)+'<p id=compare role=status></p><div class=attribution>'+(useMeta?'<label>Source<input type=text name=sourceName value="'+esc(phoSource)+'" required maxlength=120 pattern=".*[^ ]+.*" placeholder="Reporting office or agency"></label><label>As of<input type=date name=asOfDate value="'+phoAsOf+'" required></label>':'<label>Bulletin reference or correction reason<input name=reason required minlength=4 maxlength=160></label>')+'</div><p id=phoError role=alert></p><button class=primary>Publish updated totals</button></form>'
  const f=$('#phoForm'),btn=f.querySelector('button'),fields=[...f.querySelectorAll('input[type=number]')]
  let busy=false
  function recalc(){
@@ -618,7 +798,7 @@ function editPHO(){
   if(btn.disabled)return
   busy=true;btn.disabled=true
   try{
-   const r=await adminRequest({action:'fireworks',token:adminToken,values,previous,reason:f.elements.reason.value.trim()})
+   const r=await adminRequest({action:'fireworks',token:adminToken,values,previous,...(useMeta?{source:f.elements.sourceName.value.trim(),asOf:f.elements.asOfDate.value,previousMeta:prior,reason:'PHO bulletin '+f.elements.asOfDate.value}: {reason:f.elements.reason.value.trim()})})
    if(!f.isConnected||!modal.open)return
    if(r.error==='login'){endSession();return}
    if(!r.ok){$('#phoError').textContent=r.error==='conflict'?'Another update was saved. Close, refresh and reopen the form.':'Check your reference and totals. Refresh before trying again.';return}
@@ -626,7 +806,7 @@ function editPHO(){
   }catch{if(f.isConnected)$('#phoError').textContent='Save unconfirmed. Refresh and check the totals.'}
   finally{busy=false;if(f.isConnected&&$('#compare'))recalc()}
  }
- modal.showModal()
+ modal.showModal();modal.scrollTop=0
 }
 let lastSection=-1, motionTimer
 function navigate(i){
@@ -635,11 +815,36 @@ function navigate(i){
  if(inNav)$('nav .active')?.focus?.({preventScroll:true})
  if(!modal.open && !inNav && typeof window.scrollTo==='function')window.scrollTo(0,0)
 }
-function dailyYear(d){
- return Number(d.slice(0,4))-(d.slice(5,7)==='01'?1:0)
+
+let dailyWeek=0,tpWeek=0
+function dayAt(y,i){return new Date(Date.UTC(y,11,23+i)).toISOString().slice(0,10)}
+function dailyYear(d){return +d.slice(0,4)-(d.slice(5)<'12-23'?1:0)}
+function campaignLength(source,y){
+ let last='';for(const r of source)if(r.date>last&&dailyYear(r.date)===y)last=r.date
+ return last?1+(Date.parse(last)-Date.parse(dayAt(y,0)))/86400000:0
 }
-function dailyModel(source,year,kind){
- const dates=Array.from({length:13},(_,i)=>new Date(Date.UTC(year,11,23+i)).toISOString().slice(0,10))
+function weekDates(y,w){return Array.from({length:7},(_,i)=>dayAt(y,w*7+i))}
+function weekRange(y,w){
+ const d=weekDates(y,w)
+ return fmt(d[0],d[0].slice(0,4)!==d[6].slice(0,4))+' – '+fmt(d[6],true)
+}
+function weekBar(key,y,w,length){
+ const last=Math.max(0,Math.ceil(length/7)-1),limit=Math.max(1,last)
+ const btn=(name,v,off,cls='')=>'<button class="'+cls+'" type="button" '+(off?'disabled ':'')+'onclick="moveWeek(&quot;'+key+'&quot;,'+v+')">'+name+'</button>'
+ return '<div class=weekBar>'+btn('← Previous',w-1,!w)+'<b aria-live="polite">'+weekRange(y,w)+'</b>'+btn('Next →',w+1,w>=limit)+btn('Latest',last,w===last,'recent')+'</div>'
+}
+function moveWeek(key,w){
+ const daily=key==='daily',old=daily?dailyWeek:tpWeek
+ const max=Math.max(1,Math.ceil((daily?campaignLength(rows,+$('#dailySeason').value):tpDaily.length)/7)-1)
+ if(w<0||w>max)return
+ if(daily){dailyWeek=w;drawDaily()}else{tpWeek=w;$('#tpWeekly').innerHTML=tpContent()}
+ const grid=$(daily?'#dailyGrid':'#tpWeekly .tpScroll')
+ grid.scrollLeft=0
+ if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)grid.animate?.([{opacity:.55,transform:'translateX('+(w>old?12:-12)+'px)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'})
+}
+function dailyModel(source,year,kind,week=0,through=campaignLength(source,year)){
+ const dates=weekDates(year,week)
+
  const names=towns.filter(t=>t!=='Tarlac City').concat('Tarlac City')
  const counts=names.map(()=>dates.map(()=>0)),daily=dates.map(()=>0)
  for(const r of source){
@@ -649,21 +854,26 @@ function dailyModel(source,year,kind){
   counts[i][j]++;daily[j]++
  }
  const add=a=>a.reduce((x,y)=>x+y,0)
- return {dates,names,counts,daily,totals:counts.map(add),total:add(daily)}
+ return {available:Math.max(0,Math.min(7,through-week*7)),dates,names,counts,daily,totals:counts.map(add),total:add(daily)}
+}
+function leaderText(m){
+ const peak=Math.max(...m.totals)
+ const leaders=m.names.filter((name,i)=>m.totals[i]===peak)
+ return !m.available?'Awaiting reports for this week.':!peak?'No approved incidents for this type this week.':(leaders.length===1?'Most incidents in '+leaders[0]+' · '+peak+' of '+m.total:'Tied for most incidents · '+leaders.join(', ')+' · '+peak+' each')
 }
 function dailyTable(m,kind){
  const title=esc(kind)+' · '+fmt(m.dates[0],true)+' – '+fmt(m.dates.at(-1),true)
- const heads=m.dates.map(d=>'<th scope=col><small>'+ (d.slice(5,7)==='12'?'Dec':'Jan')+'</small> '+Number(d.slice(8))+'</th>').join('')
+ const heads=m.dates.map(d=>'<th scope=col><small>'+ fmt(d).split(' ')[0]+'</small> '+Number(d.slice(8))+'</th>').join('')
  const high=Math.max(...m.totals,0)
- const body=m.names.map((name,i)=>'<tr'+(high&&m.totals[i]===high?' class="topLocation"':'')+'><th scope=row>'+esc(name)+'</th>'+m.counts[i].map((v,j)=>v?'<td class=hit>'+v+'</td>':'<td aria-label="0">–</td>').join('')+'<td>'+m.totals[i]+'</td></tr>').join('')
- return '<table class=dailySheet aria-label="'+title+'"><thead><tr><th scope=col>Municipality / City</th>'+heads+'<th scope=col>Total</th></tr></thead><tbody>'+body+'</tbody><tfoot><tr><th scope=row>Total</th>'+m.daily.map(v=>'<th>'+v+'</th>').join('')+'<th>'+m.total+'</th></tr></tfoot></table>'
+ const body=m.names.map((name,i)=>'<tr'+(high&&m.totals[i]===high?' class="topLocation"':'')+'><th scope=row>'+esc(name)+'</th>'+m.counts[i].map((v,j)=>j>=m.available?'<td aria-label="Awaiting reports">…</td>':v?'<td class=hit>'+v+'</td>':'<td aria-label="0">–</td>').join('')+'<td>'+(m.available?m.totals[i]:'…')+'</td></tr>').join('')
+ return '<table class=dailySheet aria-label="'+title+'"><thead><tr><th scope=col>Municipality / City</th>'+heads+'<th scope=col>Total</th></tr></thead><tbody>'+body+'</tbody><tfoot><tr><th scope=row>Total</th>'+m.daily.map((v,j)=>'<th>'+(j<m.available?v:'…')+'</th>').join('')+'<th>'+(m.available?m.total:'…')+'</th></tr></tfoot></table>'
 }
 function openDaily(){
  if(tab!==0||!ready)return
  const panel=$('#dailyPanel'),type=$('#dailyType'),year=$('#dailySeason')
  if(panel.open)return closeDaily()
  const category=types.includes(type.value)?type.value:types[0]
- const latest=2026,preferred=Number(year.value)||latest
+ const latest=rows.reduce((n,r)=>Math.max(n,dailyYear(r.date)),2026),preferred=Number(year.value)||latest
  const seasons=[...new Set([latest,latest-1,preferred,...rows.map(r=>dailyYear(r.date))])].sort((a,b)=>b-a)
  year.innerHTML=seasons.map(y=>'<option value="'+y+'" '+(preferred===y?'selected':'')+'>'+y+' – '+(y+1)+'</option>').join('')
  type.innerHTML=options(types,category)
@@ -681,25 +891,114 @@ function closeDaily(){
  }
  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return finish()
  panel.classList.add('leaving')
- setTimeout(finish,295)
+ setTimeout(finish,205)
 }
 function drawDaily(){
  const kind=$('#dailyType').value,year=Number($('#dailySeason').value)
- const m=dailyModel(rows,year,kind)
+ const len=campaignLength(rows,year)
+ const m=dailyModel(rows,year,kind,dailyWeek,len)
+ $('#dailyWeeks').innerHTML=weekBar('daily',year,dailyWeek,len)
+ const overall=rows.filter(r=>r.type===kind&&dailyYear(r.date)===year&&towns.includes(r.town)).length
  const peak=Math.max(...m.totals)
  const leaders=m.names.filter((name,i)=>m.totals[i]===peak)
- $('#dailyLeader').textContent=!peak?'No approved incidents for this type and campaign.':(leaders.length===1?'Most incidents in '+leaders[0]+' · '+peak+' of '+m.total:'Tied for most incidents · '+leaders.join(', ')+' · '+peak+' each')
- $('#dailyScope').textContent=[fmt(m.dates[0],true)+' – '+fmt(m.dates.at(-1),true),'17 municipalities and Tarlac City'].filter(Boolean).join(' · ')
- $('#dailyCount').innerHTML='<b>'+m.total+'</b> '+(m.total===1?'incident':'incidents')
+ $('#dailyLeader').textContent=!m.available?'Awaiting reports for this week.':!peak?'No approved incidents for this type this week.':(leaders.length===1?'Most incidents in '+leaders[0]+' · '+peak+' of '+m.total:'Tied for most incidents · '+leaders.join(', ')+' · '+peak+' each')
+ $('#dailyScope').textContent=['17 municipalities and Tarlac City','Source · DRRMOs (PDRRMO + LDRRMOs)','As of '+reportDate,m.available<7?'… Awaiting reports':''].filter(Boolean).join(' · ')
+ $('#dailyCount').innerHTML=(m.available?'<b>'+m.total+'</b> this week · ':'')+overall+' campaign total'
  $('#dailyGrid').innerHTML=dailyTable(m,kind)
 }
 
+sectionIcons[5]='<svg class="btnIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 6v6q0 6 9 10 9-4 9-10V6zM8 14l4-6 4 6M12 15v2"/></svg>'
+let police=[["Anao", [null, null, null, null, null, null, null], null, null, null], ["Bamban", [2, null, 2, null, 3, 4, 2], 7, null, 6], ["Camiling", [null, 5, 2, 2, null, null, null], 4, 2, 3], ["Capas", [2, null, 2, 8, null, null, 3], 8, null, 7], ["Concepcion", [null, null, null, null, null, null, null], null, null, null], ["Gerona", [4, 2, 2, 1, 4, 3, 1], 10, null, 7], ["La Paz", [null, null, null, null, null, null, null], null, null, null], ["Mayantoc", [null, null, 2, null, null, null, null], 1, null, 1], ["Moncada", [null, null, 5, 3, null, null, 1], 6, null, 3], ["Paniqui", [2, null, 2, 2, 3, 2, 2], 7, null, 6], ["Pura", [null, null, null, null, null, null, null], null, null, null], ["Ramos", [null, 1, null, 2, null, null, null], 2, null, 1], ["San Clemente", [null, null, null, null, null, null, null], null, null, null], ["San Jose", [null, null, 2, null, null, null, null], 1, null, 1], ["San Manuel", [null, null, null, 2, null, 2, null], 2, null, 2], ["Santa Ignacia", [1, 2, null, null, 1, null, null], 2, null, 2], ["Tarlac City", [2, 3, 4, 1, 1, 6, 2], 12, null, 7], ["Victoria", [null, null, null, null, null, null, 1], 1, null, null]]
+const addCounts=values=>values.reduce((n,v)=>n+(v||0),0)
+let tpDaily=Array.from({length:Math.max(...police.map(p=>p[1].length))},(_,i)=>addCounts(police.map(p=>p[1][i])))
+let policeTotal=addCounts(tpDaily)
+let reportDate='',tpDate='Dec 29, 2026',severityDate=tpDate,tpSource='',tpNotice='',metadataEnabled=false
+let phoSource='Tarlac Provincial Health Office',phoAsOf='',phoDate='Report date not supplied'
+function syncSources(d){
+ reportDate=fmt(rows.reduce((last,r)=>r.date>last?r.date:last,'')||today().slice(0,10),true)
+ metadataEnabled=d.sourceFields===true
+ phoSource=pho?.source||'Tarlac Provincial Health Office'
+ phoAsOf=pho?.asOf||''
+ phoDate=phoAsOf?'As of '+fmt(phoAsOf,true):'Report date not supplied'
+ const p=d.tppo
+ if(p?.rows?.length===18&&p.rows.every(r=>towns.includes(r[0])&&Array.isArray(r[1])&&r[1].length>0)){
+  police=p.rows
+  tpDaily=Array.from({length:police[0][1].length},(_,i)=>addCounts(police.map(r=>r[1][i])))
+  policeTotal=addCounts(tpDaily);tpDate=fmt(p.asOf,true);severityDate=fmt(p.severityDate,true)
+  tpWeek=Math.min(tpWeek,Math.max(1,Math.ceil(tpDaily.length/7)-1))
+  tpNotice=''
+ }else tpNotice=' · Last available bulletin'
+ tpSource='Source · Tarlac Provincial Police Office (TPPO) · As of '+tpDate+tpNotice
+}
+function officeSource(selected=''){
+ return selected?esc(selected):'DRRMOs (PDRRMO + LDRRMOs)'
+}
+function asOf(source,when='As of '+reportDate){
+ return '<span class="asOfLine"><b>Source</b> · '+source+' &nbsp;·&nbsp; '+when+'</span>'
+}
+
+let areaMode=0
+function areaRanking(list){
+ const subset=areaMode?list.filter(r=>r.type===types[areaMode-1]):list
+ const items=Object.entries(group(subset,r=>r.town)).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))
+ const controls=['All','Road crashes','Medical'].map((name,i)=>'<button aria-pressed="'+(i===areaMode)+'" onclick="switchArea('+i+')">'+name+'</button>').join('')
+ let rank=0
+ const bars=items.map(([name,n],i)=>{
+ if(!i||items[i-1][1]!==n)rank=i+1
+ return '<div class="placeRow '+(rank===1?'leading':'')+'"><small>'+rank+'</small><span>'+esc(name)+'</span><div><i style="width:'+100*n/items[0][1]+'%"></i></div><b>'+n+'</b></div>'
+ }).join('')
+ return '<div class=line><h2>Incidents by City or Municipality</h2><div class=placeControls role=group aria-label="Municipality chart incident type">'+controls+'</div></div><div class=placeRows tabindex="0" role="region" aria-label="Incidents by location. Use the up and down arrows to scroll." aria-live=polite>'+(bars||'No matching reports.')+'</div><div class=caption>'+subset.length+' reports by incident location · '+items.length+' '+(items.length===1?'location':'locations')+(items.length>6?'<span class="placeHint '+(items.length<=8?'mobileHint':'')+'">↕ Scroll for more locations</span>':'')+'</div>'
+}
+function switchArea(i){
+ areaMode=i
+ $('#areaPanel').innerHTML=areaRanking(window.currentList)
+ document.querySelector('#areaPanel [aria-pressed=true]').focus({preventScroll:true})
+}
+function radialShare(pct,total){
+ const point=p=>[150-126*Math.cos(Math.PI*p/100),148-126*Math.sin(Math.PI*p/100)].map(x=>x.toFixed(3)).join(' ')
+ const arc=(a,b,color)=>b<=a?'':'<path d="M'+point(a)+' A126 126 0 0 1 '+point(b)+'" fill="none" stroke="'+color+'" stroke-width="33"/>'
+ const gap=Math.min(.52,pct/3,(100-pct)/3)
+ return '<div class="sunArc"><svg xmlns="http://www.w3.org/2000/svg" width="300" height="154" viewBox="0 0 300 154" role="img" aria-label="'+total+' total reports"><defs><linearGradient id="warmArc"><stop stop-color="#ff8a23"/><stop offset="1" stop-color="#cf4800"/></linearGradient></defs>'+arc(0,pct-gap,'url(#warmArc)')+arc(pct+gap,100,'#282623')+'<g text-anchor="middle" font-family="Arial, sans-serif"><text x="150" y="116" font-size="'+(total>999?36:48)+'" font-weight="700" fill="#201e1c">'+total+'</text><text x="150" y="142" font-size="15" fill="#5f5953">Total reports</text></g></svg></div>'
+}
+function incidentPanels(list){
+ const road=list.filter(r=>r.type===types[0]).length
+ const pct=100*road/list.length
+ const keys=['Road Crash / Vehicular Accident','Medical Emergency'].map((label,i)=>{
+ const count=i?list.length-road:road
+ return '<div class=typeKey><div><i></i>'+label+'</div><strong><b>'+count+'</b><span>'+(100*count/list.length).toFixed(1)+'%</span></strong></div>'
+ }).join('')
+ return '<article class=typePanel><h2>Incident Types</h2><div class=radialBody>'+radialShare(pct,list.length)+'<div class=arcKeys>'+keys+'</div></div><div class=caption>'+asOf(officeSource(office))+'</div></article><article id=areaPanel>'+areaRanking(list)+'</article>'
+}
+function sourceBlock(){
+ const crashes=rows.filter(r=>r.type===types[0])
+ const province=crashes.filter(r=>r.office==='Tarlac PDRRMO').length
+ const local=crashes.filter(r=>r.office&&r.office!=='Tarlac PDRRMO').length
+ const part=(label,num,note)=>'<div><b>'+label+'</b><span>'+num+'</span><small>'+note+'</small></div>'
+ return '<article class="bySource"><div class=line><h2>Road Crash-Related Incidents by Source</h2><small>Province-wide</small></div><div class=splitSources>'+part('TPPO',policeTotal,'Tarlac Provincial Police Office · As of '+tpDate+tpNotice)+part('DRRMOs',local+province,'Tarlac PDRRMO and LDRRMOs · As of '+reportDate)+'</div><small>Source totals stay separate. The same crash may appear in multiple reports. Overview filters apply to DRRMO cards and charts only.</small></article>'
+}
+function policeTable(severity,w=0){
+ const start=w*7,daysOfWeek=weekDates(2026,w)
+ const slice=a=>daysOfWeek.map((_,i)=>a[start+i]??null)
+ const weekSum=a=>slice(a).some(n=>n!==null)?addCounts(slice(a)):null
+ const tableRows=police.map(([name,days,damage,dead,injured])=>severity?[name,damage,dead,injured]:[name,...slice(days),weekSum(days)])
+ const totals=severity?[2,3,4].map(i=>addCounts(police.map(p=>p[i]))):[...slice(tpDaily).map(v=>v??"—"),weekSum(tpDaily)??"—"]
+ const labels=severity?['City / Municipality','Property Damage Only','Dead','Injured']:['City / Municipality',...daysOfWeek.map(d=>fmt(d)),'Total']
+ return printTable(labels,tableRows.map(r=>r.map(v=>v??'—')),severity?[34,30,17,19]:[20,10,10,10,10,10,10,10,10],totals.map((_,i)=>i+1),['Total',...totals]).replaceAll('>—</td>','><span class="tpGap" aria-label="No figure supplied" title="No figure supplied">–</span></td>')
+}
+function tpContent(){
+ const counts=tpDaily.slice(tpWeek*7,tpWeek*7+7)
+ return weekBar('tp',2026,tpWeek,tpDaily.length)+'<div class=weekStatus role=status>'+(counts.length?addCounts(counts)+' this week':'Awaiting reports for this week.')+'</div><div class=tpScroll tabindex=0>'+policeTable(false,tpWeek)+'</div>'
+}
+function policeView(){
+ return '<article class="tpPanel"><div class=line><h2>Road crashes by municipality and city</h2><span class=tag>'+policeTotal+' campaign total</span></div><p class=sub>'+tpSource+'</p><div id=tpWeekly>'+tpContent()+'</div><small>A dash means no figure was supplied. Only reported figures are included.</small></article><article class=tpPanel><h2>Severity by municipality and city</h2><p class=sub>Property damage counts incidents. Dead and injured count people.</p><div class=tpScroll tabindex=0>'+policeTable(true)+'</div><small>Injured combines all reported injury counts. A dash means no figure was supplied.</small><div class=source>'+tpSource.replace(tpDate,severityDate)+'</div></article>'
+}
 function render(){
+ if(tab!==1){logNodes=logList=logTarget=searchKeys=null}
  $('#dailyOpen').hidden=tab!==0||!ready
  if($('#dailyPanel').open)drawDaily()
 
 if(lastSection!==tab){
-$('nav').innerHTML=[[0,'Overview'],[4,"LDRRMO's Responses"],[1,'Incident log'],[2,'Fireworks related'],[3,'Staff / Admin']].map(([i,s])=>'<button aria-current="'+(i===tab?'page':'false')+'" class="'+(i===tab?'active':'')+'" onclick="navigate('+i+')">'+sectionIcons[i]+s+'</button>').join('')
+$('nav').innerHTML=[[0,'Overview'],[4,"LDRRMO's Responses"],[1,'Incident log'],[5,'TPPO Road Crash-Related Incident'],[2,'Fireworks related'],[3,'Staff / Admin']].map(([i,s])=>'<button aria-current="'+(i===tab?'page':'false')+'" class="'+(i===tab?'active':'')+'" onclick="navigate('+i+')">'+sectionIcons[i]+'<span>'+s+'</span></button>').join('')
 if($('main').classList){
  $('main').classList.add('arrive')
  clearTimeout(motionTimer)
@@ -708,7 +1007,7 @@ if($('main').classList){
 lastSection=tab
 }
 if(!ready&&tab!==3){$('#out').innerHTML='<article>Waiting for the reporting service…</article>';return}
-let list=rows.filter(r=>(!office||r.office===office)&&(!town||r.town===town)&&(!from||r.date>=from)&&(!to||r.date<=to)).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time))
+let list=tab>1?[]:rows.filter(r=>(!office||r.office===office)&&(!town||r.town===town)&&(!from||r.date>=from)&&(!to||r.date<=to)).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time))
 let n=phoTotal(),total=sum(list,'people'),known=list.filter(r=>r.vehicles!=null),days=group(list,r=>r.date),dates=Object.keys(days).sort()
 $('#tools').innerHTML=tab<2?`<div class=filters>
 <label>Reporting office<select onchange="office=this.value;render()"><option value="">All reporting offices</option>${options(offices,office)}</select></label>
@@ -719,23 +1018,47 @@ ${office||town||from||to?'<button onclick="viewOffice(-1,tab)">Reset</button>':'
 <small>${from&&to&&from>to?'Choose an earlier start date':dates.length?fmt(dates[0],true)+' – '+fmt(dates.at(-1),true):'No matching incidents'}</small>`:''
 let html=tab===4?directory():tab<2&&office?`<article class="officeTitle line"><div><h2>${esc(office)}</h2><p class=sub>${list.length} ${API?'approved':'demo'} reports · ${total} people involved · ${new Set(list.map(r=>r.town)).size} incident locations by municipality</p></div><button onclick="navigate(${tab?0:1})">${tab?'View office charts':'View office log'} →</button></article>${acknowledgments()}`:''
 if(tab===0){
-html+='<div class=stats>'+card(0,'Incidents',list.length,API?'Approved reports':'Reference + demo entries')+card(1,'People involved',total,API?'Reported individuals':'Known individuals only')+card(2,'Vehicles involved',known.length?sum(known,'vehicles'):'—',known.length===list.length?'All counts supplied':(list.length-known.length)+' reports without counts')+card(3,'Fireworks-Related Injuries (Tarlac PHO Report)',n,n==='—'?phoNote():'All areas · campaign total')+'</div>'
+html+='<div class=stats>'+card(0,'Incidents monitored',list.length,list.filter(r=>r.type===types[0]).length+' road crashes · '+list.filter(r=>r.type===types[1]).length+' medical emergencies'+asOf(officeSource(office)))+card(1,'People involved',total,API?'Reported individuals':'Known individuals only')+card(2,'Vehicles involved',known.length?sum(known,'vehicles'):'—',known.length===list.length?'All counts supplied':(list.length-known.length)+' reports without counts')+card(3,phoSource==='Tarlac Provincial Health Office'?'Fireworks-Related Injuries (Tarlac PHO Report)':'Fireworks-Related Injuries',n,n==='—'?phoNote():asOf(esc(phoSource),phoDate))+'</div>'
+html+=sourceBlock()
 if(list.length){
 if((new Date(dates.at(-1))-new Date(dates[0]))/86400000<7)for(let d=new Date(dates[0]);d<=new Date(dates.at(-1));d.setUTCDate(d.getUTCDate()+1))days[d.toISOString().slice(0,10)]??=0
-html+='<div class=grid>'+chart(Object.fromEntries(Object.entries(days).sort()),false)+chart(group(list,r=>+r.time.slice(0,2),Array(24).fill(0)),true)+ranks('Incident types',group(list,r=>r.type))+ranks('Incidents by municipality',group(list,r=>r.town),'#282723')+'</div>'}
+html+='<div class=grid>'+chart(Object.fromEntries(Object.entries(days).sort()),false)+chart(group(list,r=>+r.time.slice(0,2),Array(24).fill(0)),true)+incidentPanels(list)+'</div>'}
 }
 if(tab<2){
-html+='<article style="margin-top:18px"><div class=line><h2>'+(tab?'Incident log':'Latest incidents')+'</h2>'+(tab?'<input type=search placeholder="Search code, office or area" aria-label="Search incident log" oninput="query=this.value;logRows()" id=search>':'<button onclick="navigate(1)">View all →</button>')+'</div><div id=records class=scroll></div></article>'
+html+='<article style="margin-top:18px"><div class=line><h2>'+(tab?'Incident log':'Latest incidents')+'</h2>'+(tab?'<input type=search placeholder="Search code, office or area" aria-label="Search incident log" oninput="query=this.value;logRows()" id=search>':'<button onclick="navigate(1)">View all →</button>')+'</div>'+asOf(officeSource(office))+'<div id=records class=scroll></div></article>'
 }else if(tab===2){
-html='<article style="margin-top:18px"><h2>'+n+' fireworks-related injury cases</h2><p class=sub>'+phoNote()+'</p><button style="margin-top:12px" onclick="navigate(3)">Admin · Update PHO totals</button><div class="source"><strong>Data source</strong> Tarlac Provincial Health Office <a href="https://www.facebook.com/HPU.Tarlac" target="_blank" rel="noopener noreferrer">Facebook page ↗</a></div></article><div class=grid>'+ranks('Cases by municipality',reportGroup(towns,0))+ranks('Cases by firework',reportGroup(kinds,towns.length),'#292622')+'</div>'
-}else if(tab===3)html=adminPanel()
+html='<article style="margin-top:18px"><h2>'+n+' fireworks-related injury cases</h2><p class=sub>'+phoNote()+'</p><button style="margin-top:12px" onclick="entry(true)">Admin · Update PHO totals</button><div class="source"><strong>Data source</strong> '+esc(phoSource)+' · '+phoDate+' <a href="https://www.facebook.com/HPU.Tarlac" target="_blank" rel="noopener noreferrer">Tarlac PHO Facebook page ↗</a></div></article><div class=grid>'+ranks('Cases by municipality',reportGroup(towns,0))+ranks('Cases by firework',reportGroup(kinds,towns.length),'#292622')+'</div>'
+}else if(tab===5)html=policeView()
+else if(tab===3)html=adminPanel()
 $('#out').innerHTML=html
 if(tab<2){window.currentList=list;logRows();if(tab)$('#search').value=query}
 }
+let logTarget,logList,logNodes,searchKeys
 function logRows(){
+ const target=$('#records')
+ if(tab===1&&logTarget===target&&logList===currentList&&logNodes){filterLog();return}
+ logNodes=null;logTarget=target;logList=currentList
+
 const headers=['Report code','Date','Hour (PHT)','Incident type','Location','Reporting office','People','Vehicles']
-let a=currentList.filter(r=>[r.code,r.town,r.type,r.office].join(' ').toLowerCase().includes(query.toLowerCase()))
-$('#records').innerHTML=a.length?'<table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+a.slice(0,tab?a.length:5).map(r=>'<tr>'+[r.code,fmt(r.date,true),hourWindow(r.time),r.type,r.town,r.office||"Unassigned",r.people,r.vehicles??'Unknown'].map((v,i)=>'<td data-label="'+headers[i]+'" class="'+(!i?'code':'')+'">'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>':'<p class=empty>No matching reports.</p>'}
+const a=tab?currentList:currentList.slice(0,5)
+$('#records').innerHTML=a.length?'<table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+a.map(r=>'<tr>'+[r.code,fmt(r.date,true),hourWindow(r.time),r.type,r.town,r.office||"Unassigned",r.people,r.vehicles??'Unknown'].map((v,i)=>'<td data-label="'+headers[i]+'" class="'+(!i?'code':'')+'">'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table><p class=empty hidden>No matching reports.</p>':'<p class=empty>No matching reports.</p>'
+ if(tab===1&&a.length&&target.querySelectorAll){
+  logNodes=Array.from(target.querySelectorAll('tbody tr'))
+  searchKeys=a.map(r=>[r.code,r.town,r.type,r.office].join(' ').toLowerCase())
+  if(query)filterLog()
+ }
+}
+function filterLog(){
+ const needle=query.toLowerCase()
+ let hits=0
+ for(let i=0;i<logNodes.length;i++){
+  const visible=searchKeys[i].includes(needle)
+  if(logNodes[i].hidden===visible)logNodes[i].hidden=!visible
+  if(visible)hits++
+ }
+ logTarget.querySelector('table').hidden=!hits
+ logTarget.querySelector('.empty').hidden=!!hits
+}
 const hourWindow=t=>clock(t.slice(0,2)+':00')+' – '+clock(t.slice(0,2)+':59')
 const today=()=>new Date(Date.now()+28800000).toISOString().slice(0,16)
 // A single page-local submission. No draft, token or report content in browser storage.
@@ -800,6 +1123,7 @@ window.addEventListener('beforeunload',e=>{
 })
 
 function entry(fire=false){
+
 if(!adminToken||(fire&&userRole!=='Administrator')){adminNotice=adminToken?'Fireworks entry is restricted to administrators.':'Sign in with your authorized Google account to report.';navigate(3);return}
 if(fire)return editPHO()
 if(sendingJob&&sendingJob.state!=='received'){$('#sendingBox').focus();return}
@@ -824,27 +1148,42 @@ $('#heading').textContent=API?'Report received':'Demo report added'
 $('#body').innerHTML='<p class=num style="font-size:23px"><span class=success aria-hidden=true>✓</span>'+esc(result.code)+'</p><p>'+esc(data.office)+' · Save this code. '+(API?'Check the incident log for your report.':'Find your entry in the incident log until you reload.')+'</p><br><button class=primary onclick="modal.close()">View office responses</button>'
 }
 }
+let scoreGeneration=0
+function countScores(){
+ const generation=++scoreGeneration
+ if(tab!==0||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ const scores=Array.from(document.querySelectorAll('.stats .num')).map(el=>[el,Number(el.textContent)]).filter(([,n])=>Number.isFinite(n)&&n>0)
+ const start=performance.now()
+ for(const [el,n] of scores){el.setAttribute('aria-label',String(n));el.textContent='0'}
+ function tick(now){
+  if(generation!==scoreGeneration||tab!==0||scores[0]?.[0].isConnected===false)return
+  const t=Math.max(0,Math.min(1,(now-start)/750))
+  for(const [el,n] of scores){const value=String(Math.floor(n*(1-(1-t)**3)));if(el.textContent!==value)el.textContent=value}
+  if(t<1)requestAnimationFrame(tick)
+ }
+ requestAnimationFrame(tick)
+}
 async function request(opts={},fresh=false){let r=await fetch(API+(fresh?'?fresh=1':''),{cache:'no-store',signal:AbortSignal.timeout(30000),...opts});if(!r.ok)throw Error();return r.json()}
 let refreshNumber=0
 async function refresh(fresh=false){
 const current=++refreshNumber
 try{let d=await request({},fresh);if(current!==refreshNumber)return
 if(!Array.isArray(d.rows)||!Array.isArray(d.fires))throw Error()
-adminClient=d.officeLogin?d.adminClient||'':'';autoPublish=d.autoPublish===true;combinedService=d.combinedTypes===true;rows=publicRows(d.rows);fires=d.fires;pho=d.pho||null;ready=true
+adminClient=d.officeLogin?d.adminClient||'':'';autoPublish=d.autoPublish===true;combinedService=d.combinedTypes===true;rows=publicRows(d.rows);fires=d.fires;pho=d.pho||null;const animate=!ready||fresh;syncSources(d);ready=true
 const asOf=ms=>Number.isFinite(ms)?new Date(ms+28800000).toISOString().slice(11,16):today().slice(11)
 $('#status').innerHTML='<span class=tag>Incidents '+asOf(d.incidentAsOf)+' · PHO '+asOf(d.phoAsOf)+' PHT</span> <button onclick="refresh(true)">Refresh</button>'
-let focus=document.activeElement.id==='search';render();if(focus)$('#search').focus()
+let focus=document.activeElement.id==='search';render();if(animate)countScores();if(focus)$('#search').focus()
 }catch{if(current!==refreshNumber)return;$('#status').innerHTML='<span class="tag sample">'+(ready?'Update failed · showing previous data':'Unable to load reports')+'</span> <button onclick="refresh(true)">Retry</button>'}}
 
-if(API){completeLogin();render();refresh();setInterval(()=>{if(!document.hidden&&!modal.open&&!document.activeElement.matches('input,select'))refresh()},120000)}else{$('#status').innerHTML='<span class="tag sample">Demo data · Dec 2025</span>';render()}
+if(API){completeLogin();render();refresh();setInterval(()=>{if(!document.hidden&&!modal.open&&!$('#dailyPanel').open&&!document.activeElement.matches('input,select'))refresh()},120000)}else{$('#status').innerHTML='<span class="tag sample">Demo data · Dec 2025</span>';render()}
 function printTable(head,body,widths,numeric=[],total=null){
  const line=(values,tag,cls='')=>'<tr class="'+cls+'">'+values.map((v,i)=>'<'+tag+(tag==='th'?' scope="col"':'')+(numeric.includes(i)?' class="number"':'')+'>'+esc(v)+'</'+tag+'>').join('')+'</tr>'
  return '<table><colgroup>'+widths.map(w=>'<col style="width:'+w+'%">').join('')+'</colgroup><thead>'+line(head,'th')+'</thead><tbody>'+(body.length?body.map(r=>line(r,'td')).join(''):'<tr><td colspan="'+head.length+'">No matching records</td></tr>')+(total?line(total,'td','total'):'')+'</tbody></table>'
 }
 function preparePaper(){
  const section=$('#printScope').value||'auto'
- const scope=$('#dailyPanel').open?'full':section==='auto'?(['full','log','fire','full','offices'][tab]):section
- const headings={full:'Situational report',log:'Emergency response and incident log',fire:'Fireworks-related injuries',offices:'Responses by reporting office'}
+ const scope=$('#dailyPanel').open?'full':section==='auto'?(['full','log','fire','full','offices','police'][tab]):section
+ const headings={police:'TPPO road crash report',full:'Situational report',log:'Emergency response and incident log',fire:'Fireworks-related injuries',offices:'Responses by reporting office'}
  const stamp=new Date().toLocaleString('en-PH',{timeZone:'Asia/Manila',dateStyle:'medium',timeStyle:'short'})
  const mast='<div class=mast>'+$('.badge').outerHTML+'<div>Province of Tarlac<b>Tarlac Provincial Disaster Risk Reduction &amp; Management Office</b>'+headings[scope]+' · Printed '+esc(stamp)+' PHT</div></div>'
  const title='<h1>'+esc($('h1').textContent)+'</h1>'
@@ -852,7 +1191,12 @@ function preparePaper(){
  const paper=$('#paper')
  if(!ready){paper.innerHTML=mast+'<p>Reports are unavailable. Refresh the dashboard before printing.</p>';return false}
  if($('#dailyPanel').open){
-  paper.innerHTML=mast+title+alert+'<h2>'+esc($('#dailyType').value)+' · Daily incidents by municipality and city</h2><p>'+esc($('#dailyScope').textContent)+'</p><p><b>'+esc($('#dailyLeader').textContent)+'</b></p>'+$('#dailyGrid').innerHTML+'<p>Each approved report counts once where the incident occurred. A dash means no approved reports.</p>'
+  const y=Number($('#dailySeason').value),kind=$('#dailyType').value
+  paper.innerHTML=Array.from({length:Math.max(1,Math.ceil(campaignLength(rows,y)/7))},(_,w)=>mast+title+alert+'<h2>'+esc(kind)+' · '+weekRange(y,w)+'</h2><p>'+officeSource()+' · As of '+reportDate+'</p><p><b>'+esc(leaderText(dailyModel(rows,y,kind,w)))+'</b></p>'+dailyTable(dailyModel(rows,y,kind,w),kind)+'<p>Each approved report counts once where the incident occurred. A dash means no approved reports. An ellipsis means awaiting reports.</p>').join('<div class=page></div>')
+  return true
+ }
+ if(scope==='police'){
+  paper.innerHTML=Array.from({length:Math.ceil(tpDaily.length/7)},(_,w)=>mast+title+'<h2>Road Crash-Related Incidents · '+weekRange(2026,w)+'</h2><p>'+tpSource+'</p>'+policeTable(false,w)).join('<div class=page></div>')+'<p>A dash means no figure was supplied.</p><div class=page>'+mast+'</div><h2>Severity by municipality and city</h2><p>'+tpSource.replace(tpDate,severityDate)+'</p>'+policeTable(true)+'<p>Injured combines reported injury counts. A dash means no figure was supplied.</p>'
   return true
  }
  const filtered=tab<2&&scope!=='offices'&&scope!=='fire'
@@ -864,7 +1208,7 @@ function preparePaper(){
  const totals=a=>[a.length,sum(a,'people'),vehicleCount(a)]
  const note='<p>Public times are hourly ranges in Philippine time (UTC+8). A dash indicates an unknown vehicle count. Vehicle totals include known counts only.</p>'
  const range=filtered&&(from||to)?(from?fmt(from,true):'Start of campaign')+' to '+(to?fmt(to,true):'latest report'):'All campaign dates'
- const context='<p><b>Incident scope</b> · '+esc(range)+' · '+esc(filtered&&office||'All offices')+' · '+esc(filtered&&town||'All locations')+(q?' · Search “'+esc(q)+'”':'')+'</p>'
+ const context='<p><b>Source</b> · '+officeSource(filtered?office:'')+' · As of '+reportDate+'</p><p><b>Incident scope</b> · '+esc(range)+' · '+esc(filtered&&office||'All offices')+' · '+esc(filtered&&town||'All locations')+(q?' · Search “'+esc(q)+'”':'')+'</p>'
  let out=mast+title+alert
  if(scope==='full'||scope==='log'){
   const peak=(key,format)=>{
@@ -876,6 +1220,8 @@ function preparePaper(){
   }
   out+=context+'<div class=smallBlock><h2>Incident summary</h2>'+printTable(['Incident type','Reports','Individuals','Known vehicles'],types.map(t=>[t,...totals(data.filter(r=>r.type===t))]),[42,16,19,23],[1,2,3],['Total',...totals(data)])+'</div>'
   if(data.length)out+=printTable(['Most incidents by date','Most incidents by hour'],[[peak(r=>r.date,k=>fmt(k,true)),peak(r=>r.time.slice(0,2),k=>clock(k+':00')+' – '+clock(k+':59'))]],[48,52])
+  out+='<p><b>Medical Emergency</b> · '+officeSource(filtered?office:'')+' · As of '+reportDate+'</p><p><b>Road crashes</b> · '+officeSource(filtered?office:'')+' · As of '+reportDate+'</p>'
+  if(scope==='full')out+='<div class=smallBlock><h2>Road Crash-Related Incidents by Source</h2><p>Province-wide. Sources may overlap. These figures are independent of the incident filters.</p>'+printTable(['Source','Reports'],[['Tarlac Provincial Police Office (TPPO) · As of '+tpDate+tpNotice,policeTotal],['DRRMOs (Tarlac PDRRMO and LDRRMOs) · As of '+reportDate,rows.filter(r=>r.type===types[0]&&r.office).length]],[80,20],[1])+'</div>'
   out+='<h2>Emergency response and incident log</h2>'+note+printTable(['Date and hour','Report code','Incident type','Location','Reporting office','People','Vehicles'],data.map(r=>[fmt(r.date,true)+' · '+hourWindow(r.time),r.code,r.type,r.town,r.office||'Unassigned',r.people,r.vehicles??'—']),[16,15,17,13,20,9,10],[5,6],['Total',data.length+' reports','','','',sum(data,'people'),vehicleCount(data)])
   if(known.length<data.length)out+='<p>Vehicle count missing from '+(data.length-known.length)+' of '+data.length+' reports.</p>'
  }
@@ -889,10 +1235,10 @@ function preparePaper(){
   if(scope==='full')out+='<div class=page>'+mast+alert+'</div>'
   const n=phoTotal()
   const breakdown=(label,values)=>printTable([label,'Cases'],Object.entries(values).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])),[77,23],[1],['Total',n])
-  out+='<h2>Fireworks-related injuries · '+n+' cases</h2><p>'+phoNote()+'</p>'
+  out+='<h2>Fireworks-related injuries · '+n+' cases</h2><p>Source · '+esc(phoSource)+' · '+phoDate+'</p><p>'+phoNote()+'</p>'
   out+=breakdown('Municipality / city',reportGroup(towns,0))
   out+=breakdown('Type of firework',reportGroup(kinds,towns.length))
-  out+='<p>Source: Tarlac Provincial Health Office · facebook.com/HPU.Tarlac</p>'
+  out+='<p>facebook.com/HPU.Tarlac</p>'
  }
  paper.innerHTML=out+'<div class=sign><div>Prepared by · Name and signature</div><div>Reviewed by · Name and signature</div></div>'
  return true
