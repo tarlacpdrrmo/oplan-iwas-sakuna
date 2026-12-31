@@ -639,7 +639,7 @@ async function privateCall(data){
 }
 async function checkAccess(){
  if(!adminToken||document.hidden)return
- try{await privateCall({action:'check'})}catch{if(privateState)forgetPanel()}
+ try{const res=await privateCall({action:'check'});const badge=$('#qualityFlag');if(res){latestQualityState=res.quality||'';if(badge)badge.textContent=qualityFlag(latestQualityState)}}catch{if(privateState)forgetPanel()}
 }
 function showControls(){
  if(!adminToken)return
@@ -734,6 +734,43 @@ modal.addEventListener?.('close',()=>{if(privateState){privateState=null;$('#bod
 
 
 setInterval(checkAccess,60000)
+async function showQuality(verify=false){
+ if(!adminToken||userRole!=='Administrator')return
+ $('#heading').textContent='Data Quality Monitor'
+ $('#body').innerHTML='<div id="quality" role="status">Checking incident records…</div>'
+ if(!modal.open)modal.showModal()
+ const el=$('#quality')
+ privateState={}
+ try{
+  const data=await privateCall({action:verify?'qualityRun':'qualityStatus'})
+  if(!el.isConnected||!data)return
+  const q=data.monitor
+  let html='<p class="sub">'+(data.scheduled?'Automatic checks every 3 hours':'Schedule inactive. The owner must run enableIncidentMonitor.')+'</p>'
+  if(!q)html+='<p>No check has run yet.</p>'
+  else if(q.state==='busy')html+='<p>A check is already running. Reload the result shortly.</p>'
+  else{
+   const labels={matched:'Matched',review:'Administrator review needed',checking:'Waiting for confirmation',unavailable:'Verification unavailable'}
+   html+='<h2 style="margin-top:14px">'+labels[q.state]+'</h2><p>'+esc(q.source)+' · '+esc(q.at)+' PHT</p>'
+   if(q.state==='unavailable')html+='<p>The sheet or public feed could not be read. No match was confirmed.</p>'+(q.lastSuccess?'<p>Last completed check · '+esc(q.lastSuccess)+'</p>':'')
+   else{
+    const measures=[['Approved in Sheets',q.approved],['Published in feed',q.published],['Missing IDs',q.missing],['Extra feed entries',q.extra],['Invalid records',q.invalid],['Repeated IDs',q.duplicates],['Different field values',q.different]]
+    html+='<dl>'+measures.map(([name,n])=>'<dt>'+name+'</dt><dd>'+n+'</dd>').join('')+'</dl>'
+    if(q.pending)html+='<p>Some differences are awaiting confirmation. '+(q.retryUnavailable||q.source==='Recheck'?'Use Verify Now after 90 seconds.':'Reload the result in about two minutes.')+'</p>'
+    if(q.persistent){
+     html+='<p>Persistent differences · '+q.persistent+'. A report may have multiple findings. Showing up to 50.</p><div style="overflow:auto"><table><thead><tr><th>Sheet row</th><th>Report code</th><th>Check</th></tr></thead><tbody>'+q.items.slice(0,q.persistent).map(([row,code,reason])=>'<tr><td>'+(row||'—')+'</td><td>'+esc(code||'—')+'</td><td style="white-space:normal">'+esc(reason)+'</td></tr>').join('')+'</tbody></table></div><p>Use Private incident details to review a code. Check invalid or repeated IDs in the sheet first.</p>'
+    }
+   }
+  }
+  el.innerHTML=html+'<p class=sub>Checks approved incident IDs and public fields across all dates. No reports are changed.</p><div class=pair><button class=primary onclick="showQuality(true)">Verify Now</button><button onclick="showQuality()">Reload result</button></div>'
+  const badge=$('#qualityFlag')
+  latestQualityState=q?.state||'';if(badge)badge.textContent=qualityFlag(latestQualityState)
+ }catch{el.textContent='Monitor unavailable. Check your session and the Apps Script deployment.'}
+}
+let latestQualityState=""
+function qualityFlag(state){
+ return ({review:' · Review needed',unavailable:' · Check failed',checking:' · Rechecking'})[state]||''
+}
+
 function adminPanel(){
  const info=adminNotice?'<p role=status class=notice>'+esc(adminNotice)+'</p>':''
  let content
@@ -743,7 +780,7 @@ function adminPanel(){
  else if(!ready)content='<p class=notice>Reporting service unavailable. Use Retry above to reconnect.</p>'
  else if(!adminClient)content='<h2>Administrator setup required</h2><p class=notice>Google sign-in is not enabled on the reporting service. The spreadsheet owner can enter cases in the private Fireworks sheet until setup is complete.</p>'
  else content='<h2>Office and administrator sign-in</h2><p class=sub>Use your authorized office or administrator Google account. Sign-in lasts up to 15 minutes on this page.</p><br><button class=primary onclick="beginLogin()">Continue with Google</button>'
- if(adminToken)content+='<div class=pair style="margin-top:16px"><button onclick="showControls()">Private incident details</button>'+(userRole==='Administrator'?'<button onclick="loadConsole()">Review &amp; account controls</button>':'')+'</div>'
+ if(adminToken)content+='<div class=pair style="margin-top:16px"><button onclick="showControls()">Private incident details</button>'+(userRole==='Administrator'?'<button onclick="loadConsole()">Review &amp; account controls</button><button onclick="showQuality()">Data Quality Monitor<span id=qualityFlag>'+qualityFlag(latestQualityState)+'</span></button>':'')+'</div>'
  return '<article style="max-width:740px;margin:22px auto">'+info+content+'</article>'
 }
 function base64url(bytes){return btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')}
@@ -770,6 +807,8 @@ async function completeLogin(){
   if(!r.token||!offices.includes(r.office)||!['Encoder','Administrator'].includes(r.role))throw Error()
   assignedOffice=r.office;userRole=r.role
   adminToken=r.token
+  latestQualityState=''
+  if(userRole==='Administrator')checkAccess()
   expiryTimer=setTimeout(endSession,900000)
  }catch{adminNotice='Sign-in was canceled or could not be verified. Choose the authorized account or contact the spreadsheet owner.'}
  finally{loginBusy=false;render()}
@@ -1105,12 +1144,27 @@ function clearSubmission(){
 function showSubmission(){
  const box=$('#sendingBox'),job=sendingJob
  if(!job){box.hidden=true;box.innerHTML='';return}
+ if(job.state==='similar'||job.state==='invalid'){
+  const warning=job.state==='similar'
+  box.hidden=false;box.dataset.state=job.state
+  box.innerHTML='<div><b>'+(warning?'Possible duplicate':'Check this report')+'</b><small>'+(warning?'Your office already has a report for this date, minute, incident type and municipality. Submit only if this is a separate incident.':'Check the date, time, incident type, location and counts.')+' Nothing new has been saved.</small></div><div class=pair><button onclick="editUnsent()">Review report</button>'+(warning?'<button class=primary onclick="confirmSimilar()">Submit separate incident</button>':'')+'<button onclick="dismissSubmission()">Discard</button></div>'
+  return
+ }
  const ok=job.state==='received',busy=job.state==='sending'
  box.hidden=false;box.dataset.state=job.state
  const receipt=job.status==='Approved'?'Published':job.status==='Rejected'?'Rejected · Not public':job.status==='Pending'?'Received · Pending review':'Report received'
  const title=busy?'Sending report…':ok?receipt:'Save unconfirmed'
  const description=busy?'Keep this page open. Waiting for Google Sheets.':ok?'Save your code. Contact PDRRMO with this code for corrections.':'Check your connection. Retry sends the same request ID to avoid a duplicate.'
  box.innerHTML='<div><b>'+title+'</b> '+(ok?'<strong>'+esc(job.code)+'</strong>':'')+'<div>'+esc(job.office)+' · '+esc(job.type)+'</div><small>'+description+'</small></div><div class="pair">'+(busy?'':ok?'<button onclick="dismissSubmission()">Dismiss</button>':'<button class="primary" onclick="retrySubmission()">Retry</button><button onclick="dismissSubmission()">Dismiss</button>')+'</div>'
+}
+function editUnsent(){
+ if(!adminToken||!['similar','invalid'].includes(sendingJob?.state))return
+ const draft=sendingJob.payload
+ sendingJob=null;showSubmission();forgetPanel();entry(false,draft)
+}
+function confirmSimilar(){
+ if(!adminToken||sendingJob?.state!=='similar')return
+ sendingJob.payload.confirmSimilar=true;sendJob(sendingJob)
 }
 function dismissSubmission(){
  if(!sendingJob||sendingJob.state==='sending')return
@@ -1134,6 +1188,9 @@ async function sendJob(job){
   adminNotice='Session ended. Sign in and check with your administrator before resubmitting.'
   render();return
  }
+ if(['similar','invalid'].includes(result?.error)){
+  job.state=result.error;showSubmission();return
+ }
  if(!/^ISK-[A-F0-9]{12}$/.test(result?.code||'')){
   job.state='unknown';showSubmission();return
  }
@@ -1155,7 +1212,7 @@ window.addEventListener('beforeunload',e=>{
  if(sendingJob&&sendingJob.state!=='received'){e.preventDefault();e.returnValue=true}
 })
 
-function entry(fire=false){
+function entry(fire=false,draft=null){
 
 if(!adminToken||(fire&&userRole!=='Administrator')){adminNotice=adminToken?'Fireworks entry is restricted to administrators.':'Sign in with your authorized Google account to report.';navigate(3);return}
 if(fire)return editPHO()
@@ -1165,12 +1222,21 @@ const pick=(name,title,values)=>'<label>'+title+'<select required name="'+name+'
 const count=(name,title,min,optional=false)=>'<label>'+title+'<input type=number inputmode=numeric min='+min+' max=9999 name='+name+(optional?'':' required')+'></label>'
 $('#body').innerHTML='<p class=notice>For records only. No emergency response is dispatched. '+(autoPublish?'The public summary will be published immediately after saving. Check the date, time, municipality and counts before submitting. ':'')+'Record operational facts only. Do not enter patient names, phone numbers, home addresses, IDs, diagnoses or details that could identify anyone. Exact time, location, hospital, remarks and encoder email are restricted to authorized staff.</p><form><div class=fields><label class=wide>Reporting office<input readonly name=office value="'+esc(assignedOffice)+'"><small>Assigned to your signed-in account</small></label>'+pick('town','Incident location',towns)+pick('type','Incident type',types)+'<label>Incident date (PHT)<input name=date type=date required max="'+today().slice(0,10)+'"></label><label>Time (PHT)<input required name=time type=time></label><label class=wide>Barangay and public landmark · private<input name=place required maxlength=160></label>'+count('people','Individuals involved',1)+count('vehicles','Vehicles · blank if unknown',0,true)+'<label class=wide>Receiving hospital(s) · private<input name=hospital required maxlength=180 placeholder="Hospital name, None or Unknown"></label><label class=wide>Response / remarks · optional, private<textarea name=notes maxlength=500 placeholder="Response actions only. No patient identifiers."></textarea></label><label class=wide><input type=checkbox required name=privacy style="display:inline;width:18px;min-height:18px;vertical-align:middle"> I checked these fields for patient identifiers and removed them.</label></div><p role=alert id=err></p><button class=primary>Submit incident</button></form>'
 modal.showModal()
+if(draft){
+ const f=$('form')
+ for(const key of ['date','time','town','type','people','vehicles','hospital','place','notes'])
+  f.elements[key].value=key==='type'?incidentType_(draft.type):draft[key]
+ f.elements.privacy.checked=false
+}
 let id=crypto.randomUUID()
 $('form').onsubmit=async e=>{
 e.preventDefault()
 let data=Object.fromEntries(new FormData(e.target))
 
-if(data.date+'T'+data.time>today()||data.date<'2000-01-01'||!data.place.trim()||!data.hospital.trim()){$('#err').textContent='Check the date, time, location and hospital. Future dates are unavailable.';return}
+if(!/^[0-9]{1,4}$/.test(data.people)||+data.people<1||(data.vehicles!==''&&!/^[0-9]{1,4}$/.test(data.vehicles))){
+ $('#err').textContent='Enter 1 to 9999 people and a whole vehicle count, or leave vehicles blank if unknown.';return
+}
+if(!data.date||!data.time||!towns.includes(data.town)||!types.includes(data.type)||data.date+'T'+data.time>today()||data.date<'2000-01-01'||!data.place.trim()||!data.hospital.trim()){$('#err').textContent='Check the date, time, location and hospital. Future dates are unavailable.';return}
 if(API){submitInBackground(data,id);return}
 const result={code:'DEMO-'+id.slice(0,8).toUpperCase()}
 if(!API){rows.push({office:data.office,code:result.code,type:data.type,town:data.town,time:data.time,date:data.date,people:+data.people,vehicles:data.vehicles===''?null:+data.vehicles})}
