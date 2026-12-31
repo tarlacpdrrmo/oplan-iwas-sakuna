@@ -157,7 +157,17 @@ dialog:has(#ops){width:min(1180px,96%)}.opsTable{overflow:auto;max-height:56vh}.
 #sendingBox:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0 20px;background:white;border:1px solid #eadccf;border-left:5px solid #ec7216;padding:16px 20px;border-radius:14px;scroll-margin-top:18px}
 #sendingBox[data-state=received]{border-left-color:#18754b}
 #sendingBox[data-state=unknown]{border-left-color:#a12c10}
-#sendingBox strong{display:inline-block;background:#fff0df;padding:3px 8px;border-radius:6px}
+#detail [hidden]{display:none!important}
+#detail .adjust{display:grid;gap:12px;margin:18px 0;padding:16px;border-radius:13px;background:#faf7f3}
+#detail .adjust select,#detail .adjust input{width:100%;min-width:0}
+#detail .clockFields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#detail .clockFields label{min-width:0}
+#detail .clockFields select{padding:7px}
+#detail .timeLink{font-size:13px;padding:4px 10px;min-height:30px;margin-left:10px;color:#963e00}
+#sendingBox .receiptText{flex:1 1 350px;min-width:0}
+#sendingBox .receiptText small{display:block;line-height:1.55;margin-top:5px}
+#sendingBox .pair{flex-wrap:wrap}
+#sendingBox strong{user-select:all;display:inline-block;background:#fff0df;padding:3px 8px;border-radius:6px}
 #sendingBox[data-state=sending] b:before{content:"";display:inline-block;width:12px;height:12px;margin-right:8px;border:2px solid #ffc794;border-top-color:#b74b08;border-radius:50%;animation:pendingSpin .75s linear infinite}
 @keyframes pendingSpin{to{transform:rotate(360deg)}}
 @media screen{
@@ -721,25 +731,62 @@ function showControls(){
  privateState={}
  $('#lookup').onsubmit=e=>{e.preventDefault();detail(e.target.elements.code.value.trim().toUpperCase())}
 }
+function splitPHT(value){
+ const m=/^([01]?\d|2[0-3]):([0-5]\d)$/.exec(value)
+ if(!m)return null
+ return [String(+m[1]%12||12),m[2],+m[1]>=12?'PM':'AM']
+}
+function clockPHT(hour,minute,period){
+ return String(+hour%12+(period==='PM'?12:0)).padStart(2,'0')+':'+minute
+}
+function displayPHT(value){
+ const t=splitPHT(value)
+ return t?t[0]+':'+t[1]+' '+t[2]:value
+}
 async function detail(code){
  const panel=$('#detail');panel.textContent='Checking office access…'
  try{
   const r=await privateCall({action:'details',code})
   if(!r||!panel.isConnected)return
   const d=r.details,oldType=d[9];d[9]=incidentType_(oldType)
-  panel.innerHTML='<dl>'+['Code','Status','Date','Time (PHT)','Office','Location','Hospital','Operational notes','Submitted by','Type','Municipality','People','Vehicles'].map((k,i)=>'<dt>'+k+'</dt><dd>'+esc(d[i]||'—')+'</dd>').join('')+'</dl>'
+  panel.innerHTML='<dl>'+['Code','Status','Date','Time (PHT)','Office','Location','Hospital','Operational notes','Submitted by','Type','Municipality','People','Vehicles'].map((k,i)=>'<dt>'+k+'</dt><dd>'+esc((i===3?displayPHT(d[i]):d[i])||'—')+'</dd>').join('')+'</dl>'
   if(userRole==='Administrator'){
    const form=document.createElement('form')
-   form.innerHTML='<label>Correct one field <select name=which></select></label> <input type=text required aria-label="New value" name=replacement> <button>Save correction</button><p class=sub>Use YYYY-MM-DD or HH:MM. '+(autoPublish?'Published corrections take effect immediately. Held and rejected reports stay off the dashboard.':'Check the report status after correcting it.')+' Omit all patient identifiers.</p>'
+   form.innerHTML='<label>Correct one field <select name=which></select></label> <input type=text required aria-label="New value" name=replacement> <button>Save correction</button><p class=sub>Use YYYY-MM-DD for dates. All times are Philippine time. '+(autoPublish?'Published corrections take effect immediately. Held and rejected reports stay off the dashboard.':'Check the report status after correcting it.')+' Omit all patient identifiers.</p>'
    const select=form.elements.which,field=form.elements.replacement
    const typeSelect=document.createElement('select')
    typeSelect.setAttribute('aria-label','Correct incident type')
    typeSelect.innerHTML=options(types,d[9]);field.after(typeSelect)
+   form.className='adjust'
+   const clock=document.createElement('div')
+   clock.className='clockFields'
+   const parts=['Hour','Minute','AM/PM'].map((label,i)=>{
+    const wrap=document.createElement('label'),pick=document.createElement('select')
+    wrap.textContent=label;pick.required=true
+    pick.add(new Option('—',''))
+    const values=i===2?['AM','PM']:Array.from({length:i?60:12},(_,n)=>i?String(n).padStart(2,'0'):String(n+1))
+    values.forEach(v=>pick.add(new Option(v,v)))
+    wrap.appendChild(pick);clock.appendChild(wrap);return pick
+   })
+   field.after(clock)
+   const shortcut=document.createElement('button')
+   shortcut.type='button';shortcut.className='timeLink';shortcut.textContent='Edit time'
+   shortcut.onclick=()=>{select.value='1';select.onchange();parts[2].focus();form.scrollIntoView({block:'nearest'})}
+   panel.querySelectorAll('dd')[3].appendChild(shortcut)
    const choices=[[3,2,'Date'],[4,3,'Time'],[5,9,'Type'],[6,10,'Municipality'],[7,11,'People'],[8,12,'Vehicles'],[9,5,'Location'],[10,6,'Hospital'],[11,7,'Remarks']]
    choices.forEach(([c,i,k],j)=>select.add(new Option(k,j)))
-   select.onchange=()=>{const [c,i]=choices[+select.value];field.hidden=c===5;field.disabled=c===5;typeSelect.hidden=c!==5;typeSelect.disabled=c!==5;field.value=d[i];field.required=![5,8,11].includes(c)}
+   select.onchange=()=>{const [c,i]=choices[+select.value];clock.hidden=c!==4
+   const original=splitPHT(d[3])
+   parts.forEach((p,j)=>{p.disabled=c!==4;p.value=original?original[j]:''})
+   field.hidden=field.disabled=c===4||c===5;typeSelect.hidden=c!==5;typeSelect.disabled=c!==5;field.value=d[i];field.required=![5,8,11].includes(c)}
    select.onchange()
-   form.onsubmit=e=>{e.preventDefault();const [col,i]=choices[+select.value];changeAccess({action:'correct',code,previous:col===5?oldType:d[i],col,value:col===5?sendType(typeSelect.value):field.value,status:d[1],next:'Correct '+select.selectedOptions[0].text})}
+   form.onsubmit=e=>{e.preventDefault();const [col,i]=choices[+select.value]
+   const value=col===4?clockPHT(...parts.map(p=>p.value)):col===5?sendType(typeSelect.value):field.value
+   if(col===4){
+    if(displayPHT(value)===displayPHT(d[3])){alert('Choose a different time.');return}
+    if(d[2]+'T'+value>today()){alert('The incident time cannot be in the future in the Philippines. Check the incident date and AM/PM.');return}
+   }
+   changeAccess({action:'correct',code,previous:col===5?oldType:d[i],col,value,status:d[1],next:col===4?'Correct time (PHT) · '+displayPHT(d[3])+' → '+displayPHT(value):'Correct '+select.selectedOptions[0].text})}
    panel.appendChild(form)
    for(const next of ['Approved','Rejected','Pending'].filter(x=>x!==d[1])){
     const btn=document.createElement('button');btn.textContent='Set '+next
@@ -1348,6 +1395,18 @@ function clearSubmission(){
  const box=$('#sendingBox')
  if(box){box.hidden=true;box.innerHTML=''}
 }
+async function copyReference(button){
+ const ref=$('#receiptCode')
+ if(!ref)return
+ try{
+  await navigator.clipboard.writeText(ref.textContent)
+  button.textContent='Code copied'
+ }catch(_){
+  const range=document.createRange();range.selectNodeContents(ref)
+  const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range)
+  button.textContent='Code selected · Copy manually'
+ }
+}
 function showSubmission(){
  const box=$('#sendingBox'),job=sendingJob
  if(!job){box.hidden=true;box.innerHTML='';return}
@@ -1360,9 +1419,9 @@ function showSubmission(){
  const ok=job.state==='received',busy=job.state==='sending'
  box.hidden=false;box.dataset.state=job.state
  const receipt=job.status==='Approved'?'Published':job.status==='Rejected'?'Rejected · Not public':job.status==='Pending'?'Received · Pending review':'Report received'
- const title=busy?'Sending report…':ok?receipt:'Save unconfirmed'
- const description=busy?'Keep this page open. Waiting for Google Sheets.':ok?'Save your code. Contact PDRRMO with this code for corrections.':'Check your connection. Retry sends the same request ID to avoid a duplicate.'
- box.innerHTML='<div><b>'+title+'</b> '+(ok?'<strong>'+esc(job.code)+'</strong>':'')+'<div>'+esc(job.office)+' · '+esc(job.type)+'</div><small>'+description+'</small></div><div class="pair">'+(busy?'':ok?'<button onclick="dismissSubmission()">Dismiss</button>':'<button class="primary" onclick="retrySubmission()">Retry</button><button onclick="dismissSubmission()">Dismiss</button>')+'</div>'
+ const title=busy?'Sending report…':ok?(job.status==='Approved'?'Incident report successfully submitted · Published':receipt):'Save unconfirmed'
+ const description=busy?'Keep this page open. Waiting for Google Sheets.':ok?'Save this reference code for tracking. Only Tarlac PDRRMO administrators can edit submitted reports. For corrections, contact Tarlac PDRRMO with the code, the field to change and the correct information. Please do not submit a duplicate report.':'Check your connection. Retry sends the same request ID to avoid a duplicate.'
+ box.innerHTML='<div class=receiptText><b>'+title+'</b> '+(ok?'<div>Reference code · <strong id=receiptCode>'+esc(job.code)+'</strong></div>':'')+'<div>'+esc(job.office)+' · '+esc(job.type)+'</div><small>'+description+'</small></div><div class="pair">'+(busy?'':ok?'<button type=button class=primary onclick="copyReference(this)">Copy reference code</button><button onclick="dismissSubmission()">Dismiss</button>':'<button class="primary" onclick="retrySubmission()">Retry</button><button onclick="dismissSubmission()">Dismiss</button>')+'</div>'
 }
 function editUnsent(){
  if(!adminToken||!['similar','invalid'].includes(sendingJob?.state))return
