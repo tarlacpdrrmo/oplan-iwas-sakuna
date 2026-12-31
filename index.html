@@ -357,6 +357,15 @@ dialog:has(#tpEditor) h2{font-size:19px;margin:0}
 #tpNeed{position:absolute;right:4px;color:#a24500}
 .tpFoot{margin-top:15px}#tpMessage{flex:1 1 210px}
 @media(max-width:750px){#tpEditor{padding:12px}.tpMeta{grid-template-columns:1fr;gap:8px}.tpFrame{max-height:39dvh}#tpEditor th:first-child{width:120px}#tpEditor .tpNav button{padding:6px;font-size:12px}.tpNav{font-size:12px}.tpNav b{padding:0}.tpFoot{padding-bottom:8px}}
+
+.trendTools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px}
+.trendTools label{font-size:14px;font-weight:650;margin:0}
+.trendTools select{width:auto;max-width:100%;margin:0;padding:8px 12px;font:inherit;font-size:14px;background:#fff;border:1px solid #dcd8d4;border-radius:10px;cursor:pointer}
+.trendTools select:focus-visible{outline:2px solid #e97512;outline-offset:2px}
+#trendCount{font-size:13px;background:#ffefdf;color:#904100;font-weight:650;padding:5px 11px;border-radius:20px}
+#trendPlots{margin-top:10px}
+.trendEmpty{grid-column:1/-1;text-align:center;color:var(--muted)}
+@media(max-width:550px){.trendTools select{order:3;width:100%}.trendTools{justify-content:space-between}}
 </style>
 <style>
 .dailyHandle[hidden],body:has(dialog[open])>#dailyOpen{display:none}
@@ -609,8 +618,38 @@ function readTime(el){
 function restoreTime(){
  $('#timeRead').hidden=true;$('#peakLine').hidden=false
 }
+let trendType='all'
+const trendLabels=['All incidents','Road crash-related incidents','Medical emergencies']
+function trendRows(list){
+ return trendType==='all'?list:list.filter(r=>r.type===types[Number(trendType)])
+}
+function trendCharts(list){
+ const selected=trendRows(list)
+ const info=selected.length+' '+(selected.length===1?'report':'reports')
+ if(!selected.length)return {info,html:'<article class="trendEmpty">No incidents match this type and the current filters.</article>'}
+ const days=group(list,r=>r.date)
+ const dates=Object.keys(days).sort()
+ for(const d of dates)days[d]=0
+ if((new Date(dates.at(-1))-new Date(dates[0]))/86400000<7){
+  for(let d=new Date(dates[0]);d<=new Date(dates.at(-1));d.setUTCDate(d.getUTCDate()+1))days[d.toISOString().slice(0,10)]=0
+ }
+ for(const r of selected)days[r.date]++
+ return {info,html:chart(Object.fromEntries(Object.entries(days).sort()),false)+chart(group(selected,r=>+r.time.slice(0,2),Array(24).fill(0)),true)}
+}
+function changeTrend(value){
+ if(!['all','0','1'].includes(value))return
+ trendType=value
+ const result=trendCharts(window.currentList)
+ $('#trendPlots').innerHTML=result.html
+ $('#trendCount').textContent=result.info
+}
+function trendPanel(list){
+ const result=trendCharts(list)
+ const opts=['all','0','1'].map((key,i)=>'<option value="'+key+'" '+(trendType===key?'selected':'')+'>'+trendLabels[i]+'</option>').join('')
+ return '<div class="trendTools"><label for="trendKind">Date and hour charts</label><select id="trendKind" aria-label="Incident type for date and hour charts" aria-controls="trendPlots" onchange="changeTrend(this.value)">'+opts+'</select><span id="trendCount" role="status">'+result.info+'</span></div><div class="grid" id="trendPlots">'+result.html+'</div>'
+}
 function showHour(h){
- const selected=window.currentList.filter(r=>Number(r.time.slice(0,2))===h).sort((a,b)=>a.date.localeCompare(b.date)||a.town.localeCompare(b.town))
+ const selected=trendRows(window.currentList).filter(r=>Number(r.time.slice(0,2))===h).sort((a,b)=>a.date.localeCompare(b.date)||a.town.localeCompare(b.town))
  const road=selected.filter(r=>r.type===types[0]).length
  $('#heading').textContent=timeRange(h)+' PHT'
  $('#body').innerHTML='<div class=hourInfo><b>'+selected.length+' '+(selected.length===1?'report':'reports')+'</b> · Road crashes '+road+' · Medical emergencies '+(selected.length-road)+'</div><p class=sub>Public records show the hour only. Exact minutes are unavailable.</p><div class=hourList tabindex="0">'+(selected.map(r=>'<div class=hourRow><div><b>'+esc(r.town)+'</b> · '+fmt(r.date,true)+'</div><div>'+esc(r.type)+'</div><small>'+esc(r.office||'Unassigned')+' · '+esc(r.code)+'</small></div>').join('')||'<p>No reports match this hour and the current filters.</p>')+'</div>'+asOf(officeSource(office))
@@ -624,6 +663,7 @@ let entries=Object.entries(data),full=entries.length>7
 return '<article><h2>Incidents by '+(hour?'Hour':'Date')+'</h2><small>'+(hour?'Philippine time · 00 is midnight':full?'Dates with incidents · scroll horizontally':'Daily incident count')+'</small><div style="overflow-x:auto"><div class="chart '+(hour?'hours':'')+'" style="margin-bottom:34px;min-width:'+(hour?0:entries.length*42)+'px">'+entries.map(([k,n],i)=>'<div class=col title="'+label(k)+' · '+n+'"><b>'+(n||(!hour?'0':''))+'</b><i style="height:'+n/max*78+'%;'+(n===max?'background:'+(hour?'#1d1d1b':'#d84b00'):'')+'"></i><span>'+(hour?(i%3?'':String(k).padStart(2,'0')):fmt(k))+'</span></div>').join('')+'</div></div><div class=foot style="margin-top:4px"><b>Peak '+(hour?'hour':'date')+(peaks.length>1?'s':'')+'</b> · '+peaks.join(', ')+' · '+max+' incident'+(max===1?'':'s')+(peaks.length>1?' each':'')+'</div></article>'}
 let office='',receipts=[]
 function viewOffice(i,page=1){
+ if(i===-1&&page===0)trendType='all'
  office=offices[i]||''
  town=from=to=''
  navigate(page)
@@ -1261,9 +1301,7 @@ let html=tab===4?directory():tab<2&&office?`<article class="officeTitle line"><d
 if(tab===0){
 html+=monitoredOverview(list,total,known,n)
 html+=sourceBlock()
-if(list.length){
-if((new Date(dates.at(-1))-new Date(dates[0]))/86400000<7)for(let d=new Date(dates[0]);d<=new Date(dates.at(-1));d.setUTCDate(d.getUTCDate()+1))days[d.toISOString().slice(0,10)]??=0
-html+='<div class=grid>'+chart(Object.fromEntries(Object.entries(days).sort()),false)+chart(group(list,r=>+r.time.slice(0,2),Array(24).fill(0)),true)+incidentPanels(list)+'</div>'}
+if(list.length)html+=trendPanel(list)+'<div class=grid>'+incidentPanels(list)+'</div>'
 }
 if(tab<2){
 html+='<article style="margin-top:18px"><div class=line><h2>'+(tab?'Incident log':'Latest incidents')+'</h2>'+(tab?'<input type=search placeholder="Search code, office or area" aria-label="Search incident log" oninput="query=this.value;logRows()" id=search>':'<button onclick="navigate(1)">View all →</button>')+'</div>'+asOf(officeSource(office))+'<div id=records class=scroll></div></article>'
