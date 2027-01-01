@@ -533,6 +533,16 @@ dialog:has(#crPanel.crWide) .x{background:#413e3b;color:white;min-height:34px;he
 #crPanel #crCount{margin:12px 0 0}
 @media(max-width:1080px){.hubGroups,.hubEncoder .hubGroups{grid-template-columns:1fr}.hubGroups section{grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr}.hubGroups h3{grid-column:1/-1}.staffHub .hubCard{min-height:82px}#crPanel .crFilters:is(.less,.few),#crPanel .crFilters{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:650px){.hubHead,.hubGroups{padding:16px;gap:12px}.hubHead h2{font-size:17px}.hubGroups section{display:flex;flex-direction:column;gap:8px}.hubGroups h3{margin-top:6px}.staffHub .hubCard{padding:12px;min-height:76px}.hubHead .hubMark{display:none}#crPanel.crWide{padding:12px}#crPanel .crFilters:is(.less,.few),#crPanel .crFilters{grid-template-columns:repeat(2,minmax(0,1fr));padding:9px;gap:8px}#crPanel .crTabs button{padding:7px 9px;font-size:13px}#crPanel .crTabs button:nth-child(3){margin-left:0}#crPanel .opsTable :is(td,th){padding:10px 8px}#crPanel .opsTable :is(th,td):last-child{min-width:84px;width:84px}#crPanel .opsTable{max-height:45dvh}}
+#sessionPrompt{width:min(440px,93vw);padding:0;border:0;border-radius:18px;color:#24211e;background:white;box-shadow:0 22px 70px #0004}
+#sessionPrompt::backdrop{background:rgba(20,18,16,.58)}
+#sessionPrompt .sessionHead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 21px;border-bottom:3px solid #ff8724;background:#24211e;color:#fff;font-weight:bold;font-size:14px}
+#sessionTime{color:#ffb268;font-size:23px;font-variant-numeric:tabular-nums}
+#sessionPrompt .sessionBody{padding:23px}
+#sessionPrompt h2{font-size:22px;margin:0 0 8px}
+#sessionPrompt p{font-size:15px;line-height:1.5;color:#504a45}
+#sessionPrompt #sessionError{color:#9c3400;font-size:14px}
+.sessionButtons{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin-top:20px}
+#sessionStay:disabled{opacity:.65}
 </style>
 
 <!-- DM Sans license
@@ -656,6 +666,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <div class="dailyFoot">Each approved report counts once where the incident occurred. A dash means no approved reports. Dates are in Philippine time.</div>
  </section>
 </dialog>
+<dialog id="sessionPrompt" aria-labelledby="sessionTitle" aria-describedby="sessionText">
+<div class="sessionHead"><span>OPLAN · Staff session</span><b id="sessionTime" role="timer"></b></div>
+<div class="sessionBody">
+<h2 id="sessionTitle">Still working?</h2>
+<p id="sessionText"></p>
+<p id="sessionError" role="alert"></p>
+<div class="sessionButtons"><button type="button" onclick="signOutAdmin()">Sign out</button><button type="button" class="primary" id="sessionStay" onclick="stayInSession()">Stay signed in</button></div>
+</div></dialog>
 <script>
 const API='https://script.google.com/macros/s/AKfycbzCsnzXV-K4JPtW9dLy1KDJ1TGmwSzg8_sgl81AlsLZm8wJhBAC61kUM4eL72jtf6XE/exec'; // Paste the Apps Script /exec URL here for live use
 const $=s=>document.querySelector(s), modal=$('dialog'), esc=s=>String(s??'').replace(/[&<>"']/g,x=>'&#'+x.charCodeAt(0)+';')
@@ -789,9 +807,9 @@ function forgetPanel(){
  if(modal.open)modal.close()
  $('#body').innerHTML=''
 }
-function endSession(){
- clearSubmission();forgetPanel();clearTimeout(expiryTimer);adminToken='';assignedOffice='';userRole=''
- adminNotice='Your access has ended. Sign in again.';navigate(3)
+function endSession(message='Your access has ended. Sign in again.'){
+ stopSessionClock();clearSubmission();forgetPanel();if($('#dailyPanel')?.open)closeDaily();adminToken='';assignedOffice='';userRole='';tpEdit=null;crBadge='';latestQualityState=''
+ adminNotice=message;navigate(3)
 }
 async function privateCall(data){
  const token=adminToken
@@ -802,10 +820,110 @@ async function privateCall(data){
  if(result.error)throw Error(result.error)
  return result
 }
-async function checkAccess(){
- if(!adminToken||document.hidden)return
- try{const res=await privateCall({action:'check'});const badge=$('#qualityFlag');if(res){crSetBadge(res.pendingCorrections);latestQualityState=res.quality||'';if(badge)badge.textContent=qualityFlag(latestQualityState)}}catch{if(privateState)forgetPanel()}
+// Keep session data in this page only. Public refreshes, focus changes, and
+// visibility checks are not user activity. Batch input at the existing poll rate.
+let sessionClock=null
+function sessionNow(c){
+ return Math.max(0,Date.now()-c.wall,performance.now()-c.mono)
 }
+function stopSessionClock(){
+ clearTimeout(expiryTimer)
+ sessionClock=null
+ const dlg=$('#sessionPrompt')
+ if(dlg?.open)dlg.close()
+}
+function startSessionClock(r){
+ stopSessionClock()
+ const c={wall:Date.now(),mono:performance.now(),activity:-1,sent:-1,busy:false,stay:false,hardSeen:false}
+ if(![r.serverNow,r.idleUntil,r.hardUntil].every(Number.isFinite)||r.idleUntil>r.hardUntil||r.idleUntil<=r.serverNow){
+  endSession('Session timing unavailable. Ask Tarlac PDRRMO to verify the Apps Script deployment.')
+  return
+ }
+ c.hard=r.hardUntil-r.serverNow
+ c.until=r.idleUntil-r.serverNow
+ sessionClock=c
+ tickSession()
+}
+function tickSession(){
+ clearTimeout(expiryTimer)
+ const c=sessionClock
+ if(!c||!adminToken)return
+ const now=sessionNow(c),remaining=c.until-now,hard=c.until===c.hard
+ if(remaining<=0){
+  endSession(c.until>=c.hard?'Your session limit was reached. Sign in again.':'Your session expired. Sign in again.')
+  return
+ }
+ const dialog=$('#sessionPrompt')
+ if(remaining<=120000&&!(hard&&c.hardSeen)){
+  const seconds=Math.ceil(remaining/1000)
+  $('#sessionTime').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')
+  $('#sessionTitle').textContent=hard?'Sign-in required soon':'Still working?'
+  $('#sessionText').textContent=hard?'Your session is reaching its maximum length. Finish any open work and sign in again when it ends.':'You will be signed out for inactivity. Stay signed in to keep working. Unsaved changes will be lost if your session ends.'
+  $('#sessionStay').textContent=hard?'Continue working':c.stay?'Checking…':'Stay signed in'
+  $('#sessionStay').disabled=!hard&&c.stay
+  if(!dialog.open)dialog.showModal()
+ }else if(dialog.open)dialog.close()
+ expiryTimer=setTimeout(tickSession,Math.min(remaining,remaining>120000?Math.min(15000,remaining-120000):1000))
+}
+function noteActivity(event){
+ const c=sessionClock
+ if(!c||!event.isTrusted||document.hidden||$('#sessionPrompt').open)return
+ const now=sessionNow(c)
+ if(now>=c.until){tickSession();return}
+ if(event.type==='keydown'&&(event.repeat||['Control','Shift','Alt','Meta'].includes(event.key)))return
+ c.activity=now
+}
+async function checkAccess(){
+ const c=sessionClock
+ if(!adminToken||!c||c.busy||document.hidden)return
+ const started=sessionNow(c)
+ if(started>=c.until){tickSession();return}
+ const mark=c.activity,renew=mark>c.sent,explicit=c.stay
+ c.busy=true
+ try{
+  const res=await privateCall(renew?{action:'activity',ageMs:Math.max(0,Math.floor(started-mark))}:{action:'check'})
+  if(sessionClock!==c||!res)return
+  if(![res.serverNow,res.idleUntil,res.hardUntil].every(Number.isFinite)||res.idleUntil>res.hardUntil)throw Error()
+  // Never push the hard deadline forward. Subtract the request round trip
+  // when estimating server deadlines instead of relying on matching PC clocks.
+  c.hard=Math.min(c.hard,started+res.hardUntil-res.serverNow)
+  c.until=Math.min(c.hard,started+res.idleUntil-res.serverNow)
+  if(renew)c.sent=mark
+  if(explicit)c.stay=false
+  $('#sessionError').textContent=''
+  crSetBadge(res.pendingCorrections)
+  latestQualityState=res.quality||''
+  const badge=$('#qualityFlag')
+  if(badge)badge.textContent=qualityFlag(latestQualityState)
+ }catch(_){
+  if(sessionClock!==c)return
+  if(explicit)c.stay=false
+  $('#sessionError').textContent='Unable to confirm your session. Check your connection and try again.'
+ }finally{
+  if(sessionClock===c){
+   c.busy=false
+   tickSession()
+   if(c.stay&&!explicit&&sessionClock===c)checkAccess()
+  }
+ }
+}
+function stayInSession(){
+ const c=sessionClock
+ if(!c)return
+ const now=sessionNow(c)
+ if(now>=c.until){tickSession();return}
+ if(c.until===c.hard&&c.hard-now<=120000){c.hardSeen=true;tickSession();return}
+ c.activity=now;c.stay=true
+ $('#sessionError').textContent=''
+ tickSession()
+ checkAccess()
+}
+for(const kind of ['pointerdown','click','keydown','input','wheel','touchstart','touchmove']){
+ document.addEventListener?.(kind,noteActivity,{capture:true,passive:true})
+}
+document.addEventListener?.('visibilitychange',()=>{if(!document.hidden){tickSession();checkAccess()}})
+window.addEventListener?.('pageshow',()=>{if(sessionClock){tickSession();checkAccess()}})
+$('#sessionPrompt')?.addEventListener?.('cancel',event=>event.preventDefault())
 function splitPHT(value){
  const m=/^([01]?\d|2[0-3]):([0-5]\d)$/.exec(value)
  if(!m)return null
@@ -1049,7 +1167,7 @@ function drawConsole(view){
   audit:['Audit trail',['Time','Account','Action','Record','Field','Previous','New','Reason']],
   backups:['Backups',['Time','Schedule','Result','Verification']]
  }
- const hint={queue:'Only incidents awaiting review appear here. Find a published report under All incident records and select View to make changes.',users:'Disable an account to stop access across browsers. Your own account cannot be disabled here.',devices:'These are browser registrations, not hardware IDs. Clearing site data creates a new registration. For a lost device, disable the account. Login windows last at most 15 minutes.',audit:'Latest 75 events, Philippine time. See AuditTrail for earlier entries. Private narrative changes are masked.',backups:'Latest 12 scheduled and manual copies. Only the owner can open the private backup folder.'}
+ const hint={queue:'Only incidents awaiting review appear here. Find a published report under All incident records and select View to make changes.',users:'Disable an account to stop access across browsers. Your own account cannot be disabled here.',devices:'These are browser registrations, not hardware IDs. Clearing site data creates a new registration. For a lost device, disable the account. Encoders sign in again after 30 minutes idle or 8 hours total. Administrator limits are 15 minutes idle or 4 hours total.',audit:'Latest 75 events, Philippine time. See AuditTrail for earlier entries. Private narrative changes are masked.',backups:'Latest 12 scheduled and manual copies. Only the owner can open the private backup folder.'}
  const labels=Object.entries(groups).map(([k,[name]])=>'<button class="'+(view===k?'primary':'')+'" onclick="drawConsole(\''+k+'\')">'+name+'</button>').join('')
  let buttons=[]
  const action=(label,fn)=>{buttons.push(fn);return '<button data-act="'+(buttons.length-1)+'">'+label+'</button>'}
@@ -1078,7 +1196,7 @@ async function changeAccess(p,view='queue'){
   if(['review','correct'].includes(p.action))refresh(true)
  }catch(e){alert('Change unconfirmed. Refresh before retrying. Check field formats and avoid changing your own status.')}
 }
-document.addEventListener?.('visibilitychange',()=>{if(!document.hidden)checkAccess()})
+
 modal.addEventListener?.('close',()=>{if(privateState){privateState=null;$('#body').innerHTML=''}})
 
 
@@ -1154,7 +1272,7 @@ function adminPanel(){
  if(loginBusy)content='<p role=status>Verifying your Google account…</p>'
  else if(!ready)content='<p class=notice>Reporting service unavailable. Use Retry above to reconnect.</p>'
  else if(!adminClient)content='<h2>Administrator setup required</h2><p class=notice>Google sign-in is not enabled on the reporting service. The spreadsheet owner can enter cases in the private Fireworks sheet until setup is complete.</p>'
- else content='<h2>Office and administrator sign-in</h2><p class=sub>Use your authorized office or administrator Google account. Sign-in lasts up to 15 minutes on this page.</p><br><button class=primary onclick="beginLogin()">Continue with Google</button>'
+ else content='<h2>Office and administrator sign-in</h2><p class=sub>Use your authorized office or administrator Google account. Encoders have 30 minutes of inactivity or 8 hours total. Administrators have 15 minutes of inactivity or 4 hours total. You will receive a two-minute warning.</p><br><button class=primary onclick="beginLogin()">Continue with Google</button>'
  return '<article style="max-width:740px;margin:22px auto">'+info+content+'</article>'
 }
 function base64url(bytes){return btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')}
@@ -1182,14 +1300,13 @@ async function completeLogin(){
   assignedOffice=r.office;userRole=r.role
   adminToken=r.token
   latestQualityState=''
-  crBadge='';checkAccess()
-  expiryTimer=setTimeout(endSession,900000)
+  crBadge='';startSessionClock(r);checkAccess()
  }catch{adminNotice='Sign-in was canceled or could not be verified. Choose the authorized account or contact the spreadsheet owner.'}
  finally{loginBusy=false;render()}
 }
 async function signOutAdmin(){
- clearSubmission();forgetPanel();const token=adminToken;adminToken='';clearTimeout(expiryTimer);adminNotice='Signed out on this page.';render()
- try{await adminRequest({action:'logout',token})}catch{adminNotice='Signed out locally. Server session expires within 15 minutes.';render()}
+ const token=adminToken;endSession('Signed out on this page.')
+ try{const res=await adminRequest({action:'logout',token});if(!res.signedOut&&res.error!=='login')throw Error()}catch{if(!adminToken){adminNotice='Signed out locally. The server could not confirm sign-out. Close this tab on shared devices.';render()}}
 }
 let pho=null
 function reportGroup(labels,offset){
