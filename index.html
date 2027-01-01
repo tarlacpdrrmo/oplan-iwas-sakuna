@@ -544,6 +544,21 @@ dialog:has(#crPanel.crWide) .x{background:#413e3b;color:white;min-height:34px;he
 .signCard button.primary{display:block;width:100%;margin:18px 0;min-height:46px}
 .signCard summary{cursor:pointer;margin-bottom:6px}
 @media print{.policyLinks{display:none}}
+#editReview{width:min(480px,94vw);max-height:90dvh;overflow:auto;border:0;padding:0;border-radius:18px;background:white;color:#25211e;box-shadow:0 20px 70px #0005}
+#editReview::backdrop{background:#17141099}
+#editReview .reviewTop{background:#24211e;color:white;padding:17px 22px;border-bottom:3px solid #ff8724}
+#editReview h2{color:inherit;font-size:20px;margin:0 0 4px}
+#editReview .reviewTop small{color:#ffca95}
+#editReview form{display:grid;gap:14px;padding:20px;margin:0}
+#editReview .comparison{display:grid;gap:6px}
+#editReview .comparison div{padding:10px 14px;background:#f5f4f2;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+#editReview .comparison div+div{background:#fff1df;color:#803000}
+#editReview .comparison small{display:block;margin-bottom:4px;font-weight:600}
+#editReview textarea{display:block;width:100%;margin-top:6px;min-height:72px;resize:vertical}
+#editReview p{margin:0;font-size:14px;line-height:1.45}
+#editReview .reviewButtons{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+#editReview [role=alert]{color:#962b06}
+#editReview [role=alert]:empty{display:none}
 #sessionPrompt{width:min(440px,93vw);padding:0;border:0;border-radius:18px;color:#24211e;background:white;box-shadow:0 22px 70px #0004}
 #sessionPrompt::backdrop{background:rgba(20,18,16,.58)}
 #sessionPrompt .sessionHead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 21px;border-bottom:3px solid #ff8724;background:#24211e;color:#fff;font-weight:bold;font-size:14px}
@@ -1068,6 +1083,52 @@ async function crReview(id){
  }catch(e){if(box.isConnected)box.textContent=crMessage(e)}
 }
 
+function reviewEdit(panel,p){
+ if(!adminToken||userRole!=='Administrator'||!panel.isConnected||panel.querySelector('#editReview'))return
+ const show=v=>String(p.col===4?displayPHT(v):p.col===5?incidentType_(v):v??'')
+ const old=show(p.previous),next=show(p.value)
+ if(old===next){alert('Enter a different value before reviewing this correction.');return}
+ const dlg=document.createElement('dialog')
+ dlg.id='editReview'
+ dlg.setAttribute('aria-labelledby','editReviewTitle')
+ const label=crFields[p.col]+(p.col===4?' (PHT)':'')
+ dlg.innerHTML='<div class="reviewTop"><h2 id="editReviewTitle">Confirm correction</h2><small>'+esc(p.code)+' · '+esc(p.status)+'</small></div>'+
+ '<form><strong>'+esc(label)+'</strong><div class="comparison"><div><small>Current value</small>'+esc(old||'No value recorded')+'</div><div><small>New value</small>'+esc(next||'Clear this field')+'</div></div>'+
+ '<label>Reason for correction<textarea autofocus required minlength="4" maxlength="180" placeholder="Explain the change without patient identifiers."></textarea></label>'+
+ '<p>Use 4–180 characters. '+(p.status==='Approved'?'This updates an approved record immediately.':'The report status will stay the same.')+'</p><p role="alert"></p>'+
+ '<div class="reviewButtons"><button type="button">Cancel</button><button type="submit" class="primary">Confirm and save</button></div></form>'
+ panel.appendChild(dlg)
+ const form=dlg.querySelector('form'),reasonBox=dlg.querySelector('textarea'),cancel=dlg.querySelector('button'),save=dlg.querySelector('.primary'),msg=dlg.querySelector('[role=alert]')
+ const session=adminToken
+ const dismiss=()=>{dlg.close();dlg.remove()}
+ cancel.onclick=dismiss
+ dlg.oncancel=e=>{e.preventDefault();if(!cancel.disabled)dismiss()}
+ form.onsubmit=async e=>{
+  e.preventDefault()
+  if(save.disabled||!dlg.open||!dlg.isConnected||session!==adminToken||userRole!=='Administrator')return
+  const reason=reasonBox.value.trim()
+  if(reason.length<4||reason.length>180){msg.textContent='Give a reason of 4–180 characters.';reasonBox.focus();return}
+  save.disabled=cancel.disabled=reasonBox.disabled=true
+  save.textContent='Saving…';msg.textContent=''
+  try{
+   const result=await privateCall({...p,reason})
+   if(!result?.ok)throw Error()
+  }catch(err){
+   if(!dlg.isConnected||session!==adminToken)return
+   cancel.disabled=false;cancel.textContent='Close'
+   save.textContent='Not confirmed'
+   msg.textContent=err.message==='conflict'?'The record changed. Reopen it to check the latest values.':err.message==='invalid'?'Check the new value, date and time. Close this window to edit.':'Save unconfirmed. Reopen the record to verify it before trying again.'
+   return
+  }
+  if(session!==adminToken)return
+  if(dlg.isConnected){
+   dismiss()
+   await staffRecords(false,'Correction saved · '+p.code+' · '+label+' updated.')
+  }
+  refresh(true)
+ }
+ dlg.showModal()
+}
 async function detail(code){
  const panel=$('#detail'),ticket=Symbol();panel.ticket=ticket;panel.textContent='Checking office access…'
  try{
@@ -1090,7 +1151,7 @@ async function detail(code){
   if(userRole==='Administrator'||userRole==='Encoder'){
    const ask=userRole==='Encoder'
    const form=document.createElement('form')
-   form.innerHTML='<label>Correct one field <select name=which></select></label> <input type=text required aria-label="New value" name=replacement> <button>Save correction</button><p class=sub>Use YYYY-MM-DD for dates. All times are Philippine time. '+(autoPublish?'Published corrections take effect immediately. Held and rejected reports stay off the dashboard.':'Check the report status after correcting it.')+' Omit all patient identifiers.</p>'
+   form.innerHTML='<label>Correct one field <select name=which></select></label> <input type=text required aria-label="New value" name=replacement> <button>Review correction</button><p class=sub>Use YYYY-MM-DD for dates. All times are Philippine time. '+(autoPublish?'Published corrections take effect immediately. Held and rejected reports stay off the dashboard.':'Check the report status after correcting it.')+' Omit all patient identifiers.</p>'
    const submit=form.querySelector('button')
    const before=document.createElement('small')
    const why=document.createElement('input')
@@ -1160,7 +1221,7 @@ async function detail(code){
     }catch(e){feedback.textContent=crMessage(e);submit.disabled=false}
     return
    }
-   changeAccess({action:'correct',code,previous:col===5?oldType:d[i],col,value,status:d[1],next:col===4?'Correct time (PHT) · '+displayPHT(d[3])+' → '+displayPHT(value):'Correct '+select.selectedOptions[0].text})}
+   reviewEdit(panel,{action:'correct',code,previous:col===5?oldType:d[i],col,value,status:d[1]})}
    panel.appendChild(form)
    if(!ask)for(const next of ['Approved','Rejected','Pending'].filter(x=>x!==d[1])){
     const btn=document.createElement('button');btn.textContent='Set '+next
