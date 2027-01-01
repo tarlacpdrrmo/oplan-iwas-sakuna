@@ -471,6 +471,68 @@ body:has(#dailyPanel[open]){overflow:hidden}
 @media(max-width:1080px){.dailyOptions{gap:8px}}
 @media(max-width:850px){#dailyLeader{margin:0 10px 7px;font-size:13px;padding:6px 8px}#dailyScope{font-size:12px}.dailyOptions label{font-size:12px}}
 @media(max-height:650px){#dailyCard{overflow:auto;display:block}#dailyGrid{max-height:60dvh}}
+article.staffHub{max-width:1190px;margin:24px auto;padding:0;border:1px solid #e5e1db;border-radius:19px;overflow:hidden;background:white;box-shadow:0 5px 22px #31200e08}
+article.staffHub.hubEncoder{max-width:850px}
+.staffHub svg{width:22px;height:22px;flex:none}
+.hubHead,.hubCard{display:flex;align-items:center;gap:14px}
+.hubHead{background:#242220;color:#fff;padding:19px 25px;border-bottom:3px solid #ff8625}
+.hubHead h2{font-size:20px;color:white;margin:0;line-height:1.35}
+.hubHead small{color:#e4ded7;font-size:13px}
+.hubHead button{margin-left:auto;color:#fff;background:transparent;border:1px solid #655f59;box-shadow:none;white-space:nowrap;font-size:14px}
+.hubHead button:hover{background:#413b35}
+.hubIcon,.hubMark{display:grid;place-items:center;color:#a74400;background:#fff0df;width:42px;height:42px;flex:none;border-radius:12px}
+.hubMark{background:#ff922f;color:#1c1916}
+.hubGroups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;padding:24px}
+.hubEncoder .hubGroups{grid-template-columns:repeat(2,minmax(0,1fr))}
+.hubGroups section{display:grid;grid-template-rows:auto 1fr 1fr;gap:11px;min-width:0}
+.hubGroups h3{font-size:12px;letter-spacing:.105em;text-transform:uppercase;color:#665c53;margin:0 0 2px}
+.hubGroups h3:before{content:"";display:inline-block;width:17px;height:3px;background:#ed710c;vertical-align:middle;margin-right:8px}
+.staffHub .hubCard{width:100%;min-width:0;min-height:102px;text-align:left;gap:12px;white-space:normal;border:1px solid #e7e3dd;padding:15px 14px;background:white;color:#211e1b;border-radius:13px;box-shadow:0 2px 5px #37220c04;line-height:1.3}
+.hubCopy{flex:1;min-width:0}
+.hubCopy strong{font-size:16px;letter-spacing:-.02em}
+.hubCopy small{display:block;color:#69625c;font-weight:400;font-size:13px;margin-top:5px;line-height:1.4}
+.hubCopy span:not(:empty){display:inline-block;font-size:12px;color:#9c4000;margin-left:4px}
+.hubCard>svg{width:16px;height:16px;color:#827971}
+.staffHub .hubCard:is(:hover,:focus-visible){border-color:#ef903f;background:#fffaf4;box-shadow:0 4px 12px #ed7b1412}
+.hubCard:is(:hover,:focus-visible) .hubIcon{background:#ff932f;color:#211e1b}
+dialog:has(#crPanel.crWide){padding:0;width:min(1450px,97vw);max-height:94dvh;overflow:auto;overscroll-behavior:contain}
+dialog:has(#crPanel.crWide)>.line{margin:0;background:#242220;border-bottom:3px solid #fb872a;color:white;padding:15px 22px}
+dialog:has(#crPanel.crWide) #heading{color:white;font-size:21px;margin:0}
+dialog:has(#crPanel.crWide) .x{background:#413e3b;color:white;min-height:34px;height:34px;width:34px;padding:0}
+#crPanel.crWide{padding:18px 22px 16px}
+#crPanel .crTabs{margin:0 0 8px;gap:6px}
+#crPanel .crTabs button{font-size:14px;border-radius:9px;box-shadow:none}
+#crPanel .crTabs button:nth-child(3){margin-left:auto}
+#crPanel .crTabs .primary{background:#ffead3;border-color:#f9c695;color:#8c3800}
+#crPanel .crFilters{display:grid;grid-template-columns:1.35fr 1fr 1.15fr 1fr 1fr auto;gap:12px;margin:16px 0;padding:14px;background:#f7f6f4;border:1px solid #eeebe7;border-radius:12px}
+#crPanel .crFilters.less{grid-template-columns:1.4fr repeat(3,1fr) auto}
+#crPanel .crFilters.few{grid-template-columns:1.4fr 1fr 1fr auto}
+#crPanel .crFilters label{display:grid;gap:6px;font-size:13px;min-width:0;margin:0;color:#554c43;font-weight:700}
+#crPanel .crFilters :is(input,select,button){background:white;border-radius:8px;font-size:14px;margin:0;width:100%;min-width:0;height:42px;padding:8px 10px}
+#crPanel .opsTable{max-height:49dvh;border:1px solid #e8e5e1;border-radius:12px;overflow:auto;scrollbar-width:thin;scrollbar-color:#c2b7ac #f7f6f4}
+#crPanel .opsTable table{border-collapse:separate;border-spacing:0;margin:0;table-layout:auto;font-variant-numeric:tabular-nums}
+#crPanel .opsTable :is(td,th){padding:13px 11px;vertical-align:middle;line-height:1.4;font-size:14px;min-width:0;text-align:left;white-space:normal;word-break:normal;overflow-wrap:anywhere}
+#crPanel .opsTable th{position:sticky;top:0;z-index:2;background:#f5f3f0;font-size:13px;white-space:nowrap;color:#514a43}
+#crPanel .opsTable td{background:#fff}
+#crPanel .opsTable tr:hover td{background:#fffbf5}
+#crPanel .opsTable td:first-child,#crPanel .records td:nth-child(2),#crPanel .requests td:is(:nth-child(3),:nth-child(7)){white-space:nowrap;overflow-wrap:normal}
+#crPanel .opsTable td:first-child{font-weight:700}
+#crPanel .opsTable td small{font-weight:400;font-size:12px;margin-top:3px}
+#crPanel .records :is(td,th):is(:nth-child(6),:nth-child(7)){text-align:center}
+#crPanel .records td:nth-child(3){min-width:118px}
+#crPanel .records td:nth-child(4){min-width:145px}
+#crPanel .records td:nth-child(5){min-width:106px}
+#crPanel .records td:nth-child(8){min-width:158px}
+#crPanel .records td:nth-child(8) small{max-width:200px}
+#crPanel .opsTable :is(th,td):last-child{text-align:center;position:sticky;right:0;min-width:100px;width:100px;white-space:nowrap;box-shadow:-1px 0 #eeeae5;z-index:1}
+#crPanel .opsTable th:last-child{z-index:3}
+#crPanel .opsTable button[data-row]{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;overflow-wrap:normal;word-break:keep-all;min-width:74px;width:auto;gap:6px;margin:0;padding:7px 10px;min-height:35px;font-size:13px;background:#fff3e5;color:#963f00;border:1px solid #f7d9b8;box-shadow:none}
+#crPanel .opsTable button[data-row]:after{content:'›';font-size:17px;line-height:1}
+#crPanel .opsTable button[data-row]:hover{background:#ff922f;color:#211e1b}
+#crPanel .crStamp{white-space:nowrap}
+#crPanel #crCount{margin:12px 0 0}
+@media(max-width:1080px){.hubGroups,.hubEncoder .hubGroups{grid-template-columns:1fr}.hubGroups section{grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr}.hubGroups h3{grid-column:1/-1}.staffHub .hubCard{min-height:82px}#crPanel .crFilters:is(.less,.few),#crPanel .crFilters{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){.hubHead,.hubGroups{padding:16px;gap:12px}.hubHead h2{font-size:17px}.hubGroups section{display:flex;flex-direction:column;gap:8px}.hubGroups h3{margin-top:6px}.staffHub .hubCard{padding:12px;min-height:76px}.hubHead .hubMark{display:none}#crPanel.crWide{padding:12px}#crPanel .crFilters:is(.less,.few),#crPanel .crFilters{grid-template-columns:repeat(2,minmax(0,1fr));padding:9px;gap:8px}#crPanel .crTabs button{padding:7px 9px;font-size:13px}#crPanel .crTabs button:nth-child(3){margin-left:0}#crPanel .opsTable :is(td,th){padding:10px 8px}#crPanel .opsTable :is(th,td):last-child{min-width:84px;width:84px}#crPanel .opsTable{max-height:45dvh}}
 </style>
 
 <!-- DM Sans license
@@ -703,7 +765,7 @@ function directory(){
 }
 function acknowledgments(){
  const recent=receipts.filter(x=>x.office===office&&!rows.some(r=>r.code===x.code))
- return recent.length?'<article class=officeTitle><h3>Submission receipts on this page</h3><small>These codes are missing from the current public view. Refresh or check their status using Private incident details.</small>'+recent.map(r=>'<div class=receipt>'+esc(r.code)+'</div>').join('')+'</article>':''
+ return recent.length?'<article class=officeTitle><h3>Submission receipts on this page</h3><small>These codes are missing from the current public view. Open Staff / Admin and search your incident records by reference code.</small>'+recent.map(r=>'<div class=receipt>'+esc(r.code)+'</div>').join('')+'</article>':''
 }
 
 const sectionIcons=["<svg class=\"btnIcon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M3 3H10V10H3Z M14 3H21V10H14Z M3 14H10V21H3Z M14 14H21V21H14Z\"/></svg>","<svg class=\"btnIcon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M8 4H4V21H20V4H16 M8 3H16V7H8Z M8 12H16 M8 16H14\"/></svg>","<svg class=\"btnIcon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M12 2V7 M12 17V22 M2 12H7 M17 12H22 M5 5L8 8 M16 16L19 19 M5 19L8 16 M16 8L19 5 M12 11V13\"/></svg>","<svg class=\"btnIcon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M12 2L21 6V12Q21 18 12 22Q3 18 3 12V6Z M8 12L11 15L16 9\"/></svg>","<svg class=\"btnIcon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M3 21H21 M5 21V4H15V21 M15 10H20V21 M9 8H11 M9 12H11 M9 21V17H11V21\"/></svg>"]
@@ -744,14 +806,6 @@ async function checkAccess(){
  if(!adminToken||document.hidden)return
  try{const res=await privateCall({action:'check'});const badge=$('#qualityFlag');if(res){crSetBadge(res.pendingCorrections);latestQualityState=res.quality||'';if(badge)badge.textContent=qualityFlag(latestQualityState)}}catch{if(privateState)forgetPanel()}
 }
-function showControls(){
- if(!adminToken)return
- $('#heading').textContent='Private incident details'
- $('#body').innerHTML='<form id=lookup><label>Report code<input name=code required placeholder="ISK-…" maxlength=24></label> <button class=primary>View</button></form><p class=sub>Authorized staff can view their own office’s reports. Administrators can view all offices.</p><div id=detail></div>'
- if(!modal.open)modal.showModal()
- privateState={}
- $('#lookup').onsubmit=e=>{e.preventDefault();detail(e.target.elements.code.value.trim().toUpperCase())}
-}
 function splitPHT(value){
  const m=/^([01]?\d|2[0-3]):([0-5]\d)$/.exec(value)
  if(!m)return null
@@ -782,22 +836,22 @@ function crLink(text,fn){
 async function staffRecords(requests=false,notice=''){
  if(!adminToken)return
  const admin=userRole==='Administrator',title=admin?'All incident records':'Office incident records'
- const box=crPanel(requests?'Correction requests':title,true)
+ const box=crPanel('Incident management',true)
  try{
   const res=await privateCall({action:'staffRecords'})
   if(!res||!box.isConnected)return
   const {records,queue}=res
   const n=queue.filter(x=>x[5]==='Pending').length;crSetBadge(n)
-  box.innerHTML=(notice?'<p class=notice role=status>'+esc(notice)+'</p>':'')+'<div class="pair crTabs"></div><p class=sub>'+esc(admin?'All reporting offices':assignedOffice+' · Read only')+' · Philippine time</p><div class=crFilters><input id=crQ type=search aria-label="Search records" placeholder="Search code, place or office"><select id=crOffice aria-label="Reporting office"><option value="">All offices</option>'+options(offices)+'</select><select id=crKind aria-label="Incident type or request status"><option value="">'+(requests?'All statuses':'All incident types')+'</option>'+options(requests?['Pending','Approved','Rejected']:types)+'</select><label>Incident date<input type=date id=crDate></label><select aria-label="Sort" id=crSort>'+options(requests?['Latest requested','Oldest requested']:['Latest encoded','Latest incident','Earliest incident'])+'</select><button id=crReset>Reset</button></div><div class=opsTable tabindex=0><table><thead></thead><tbody></tbody></table></div><p id=crCount class=sub aria-live=polite></p>'
+  box.innerHTML=(notice?'<p class=notice role=status>'+esc(notice)+'</p>':'')+'<div class="pair crTabs"></div><p class=sub>'+esc(admin?'All reporting offices':assignedOffice+' · Read only')+' · Philippine time</p><div class="crFilters'+(requests&&!admin?' few':requests||!admin?' less':'')+'"><label>Search<input id=crQ type=search aria-label="Search records" placeholder="Code, office or place"></label><label>Reporting office<select id=crOffice aria-label="Reporting office"><option value="">All offices</option>'+options(offices)+'</select></label><label>'+(requests?'Status':'Incident type')+'<select id=crKind aria-label="Incident type or request status"><option value="">'+(requests?'All statuses':'All incident types')+'</option>'+options(requests?['Pending','Approved','Rejected']:types)+'</select></label><label>Incident date<input type=date id=crDate></label><label>Sort by<select aria-label="Sort" id=crSort>'+options(requests?['Latest requested','Oldest requested']:['Latest encoded','Latest incident','Earliest incident'])+'</select></label><button id=crReset>Reset</button></div><div class="opsTable '+(requests?'requests':'records')+'" tabindex=0><table><thead></thead><tbody></tbody></table></div><p id=crCount class=sub aria-live=polite></p>'
   const tabs=box.querySelector('.crTabs'),find=s=>box.querySelector(s)
-  for(const [label,fn,active] of [[title,()=>staffRecords(),!requests],['Correction requests ('+n+' pending)',()=>staffRecords(true),requests],['Refresh',()=>staffRecords(requests)],...(!admin&&requests?[['Request correction',()=>staffRecords(false,'Select View on the report you need to correct, then choose Request correction.')]]:[])]){
+  for(const [label,fn,active] of [[title,()=>staffRecords(),!requests],['Correction requests'+(n?' ('+n+' pending)':''),()=>staffRecords(true),requests],['Refresh',()=>staffRecords(requests)],...(!admin&&requests?[['Request correction',()=>staffRecords(false,'Select View on the report you need to correct, then choose Request correction.')]]:[])]){
    const b=crLink(label,fn);if(active)b.className='primary';tabs.appendChild(b)
   }
   const office=find('#crOffice'),query=find('#crQ'),kind=find('#crKind'),day=find('#crDate'),sort=find('#crSort')
   office.hidden=!admin
-  if(!admin)office.remove()
+  if(!admin)office.parentElement.remove()
   if(requests)day.parentElement.hidden=true
-  const headings=requests?['Reference','Office','Requested','Field','Original → requested','Status','Decision date','']:['Reference','Incident','Office','Location','Type','People','Vehicles','Encoded','']
+  const headings=requests?['Reference','Office','Requested','Field','Original → requested','Status','Decision date','Action']:['Reference','Incident','Office','Location','Type','People','Vehicles','Encoded','Action']
   find('thead').innerHTML='<tr>'+headings.map(k=>'<th>'+k+'</th>').join('')+'</tr>'
   function list(){
    const term=query.value.toLowerCase().trim(),idx=sort.selectedIndex
@@ -809,11 +863,17 @@ async function staffRecords(requests=false,notice=''){
     const key=r=>idx?r[2]+' '+r[3]:r[9]||''
     rows.reverse().sort((a,b)=>key(b).localeCompare(key(a))*(idx===2?-1:1))
    }
+   const niceDay=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))?esc(fmt(d,true)):esc(d||'—')
+   const stamp=v=>{
+    const m=/^(\d{4}-\d{2}-\d{2}) (\d{1,2}:\d{2})(:\d{2})?$/.exec(v||'')
+    return m?'<span class=crStamp>'+niceDay(m[1])+'</span>'+smallStamp(m):esc(v||'—')
+   }
+   const smallStamp=m=>'<small class=crStamp>'+esc(displayPHT(m[2]).replace(/ (AM|PM)$/, (m[3]||'')+' $1'))+'</small>'
    const tbody=find('tbody')
    tbody.innerHTML=rows.map((r,j)=>{
     const td=v=>'<td>'+v+'</td>',small=v=>'<small>'+esc(v||'')+'</small>'
-    const cols=requests?[esc(r[1]),esc(r[2]),esc(r[4]),esc(crFields[r[3]]),crVal(+r[3],r[7])+' → <b>'+crVal(+r[3],r[8])+'</b>','<span class="crPill '+(r[5]==='Pending'?'crWait':'')+'">'+esc(r[5])+'</span>',esc(r[6]||'—')]:
-     [esc(r[0])+small(r[1]),esc(r[2])+small(displayPHT(r[3])),esc(r[10]),esc(r[5])+small(r[8]),esc(r[4])+(admin&&r[4]===types[0]&&!r[7]?small('Vehicle count missing'):''),esc(r[6]),esc(r[7]||'—'),esc(r[9]||'—')+small(r[11])]
+    const cols=requests?[esc(r[1]),esc(r[2]),stamp(r[4]),esc(crFields[r[3]]),crVal(+r[3],r[7])+' → <b>'+crVal(+r[3],r[8])+'</b>','<span class="crPill '+(r[5]==='Pending'?'crWait':'')+'">'+esc(r[5])+'</span>',stamp(r[6])]:
+     [esc(r[0])+small(r[1]),niceDay(r[2])+small(displayPHT(r[3])),esc(r[10]),esc(r[5])+small(r[8]),(r[4]===types[0]?'<span title="Road Crash Accident/Vehicular Accident">Road crash</span>':esc(r[4]))+(admin&&r[4]===types[0]&&!r[7]?small('Vehicle count missing'):''),esc(r[6]),esc(r[7]||'—'),stamp(r[9])+small(r[11])]
     return '<tr>'+cols.map(td).join('')+td('<button data-row="'+j+'">'+(requests&&admin&&r[5]==='Pending'?'Review':'View')+'</button>')+'</tr>'
    }).join('')
    tbody.onclick=e=>{const b=e.target.closest('button[data-row]');if(!b)return;const r=rows[+b.dataset.row];if(requests)crReview(r[0]);else crRecord(r[0])}
@@ -825,7 +885,7 @@ async function staffRecords(requests=false,notice=''){
  }catch(e){if(box.isConnected)box.textContent=crMessage(e)}
 }
 function crRecord(code){
- const box=crPanel('Private incident details')
+ const box=crPanel('Incident details')
  box.innerHTML='<div class=pair></div><div id=detail></div>'
  const bar=box.firstChild
  bar.appendChild(crLink('← Records',()=>staffRecords()))
@@ -989,13 +1049,13 @@ function drawConsole(view){
   audit:['Audit trail',['Time','Account','Action','Record','Field','Previous','New','Reason']],
   backups:['Backups',['Time','Schedule','Result','Verification']]
  }
- const hint={queue:'Only incidents awaiting review appear here. Use Private incident details and a report code to correct or reject a published report.',users:'Disable an account to stop access across browsers. Your own account cannot be disabled here.',devices:'These are browser registrations, not hardware IDs. Clearing site data creates a new registration. For a lost device, disable the account. Login windows last at most 15 minutes.',audit:'Latest 75 events, Philippine time. See AuditTrail for earlier entries. Private narrative changes are masked.',backups:'Latest 12 scheduled and manual copies. Only the owner can open the private backup folder.'}
+ const hint={queue:'Only incidents awaiting review appear here. Find a published report under All incident records and select View to make changes.',users:'Disable an account to stop access across browsers. Your own account cannot be disabled here.',devices:'These are browser registrations, not hardware IDs. Clearing site data creates a new registration. For a lost device, disable the account. Login windows last at most 15 minutes.',audit:'Latest 75 events, Philippine time. See AuditTrail for earlier entries. Private narrative changes are masked.',backups:'Latest 12 scheduled and manual copies. Only the owner can open the private backup folder.'}
  const labels=Object.entries(groups).map(([k,[name]])=>'<button class="'+(view===k?'primary':'')+'" onclick="drawConsole(\''+k+'\')">'+name+'</button>').join('')
  let buttons=[]
  const action=(label,fn)=>{buttons.push(fn);return '<button data-act="'+(buttons.length-1)+'">'+label+'</button>'}
  let lines=d[view].map(r=>{
   let tools=''
-  if(view==='queue')tools=action('Review',()=>{showControls();detail(r[0])})
+  if(view==='queue')tools=action('Review',()=>{crRecord(r[0])})
   if(view==='users')tools=action(r[3]==='Disabled'?'Activate':'Disable',()=>changeAccess({action:'account',email:r[0].toLowerCase(),previous:r[3],next:r[3]==='Disabled'?'Active':'Disabled'},view))
   if(view==='devices'){
    const options=r[5]==='Revoked'?['Restore']:['Sign out','Revoke']
@@ -1046,7 +1106,7 @@ async function showQuality(verify=false){
     html+='<dl>'+measures.map(([name,n])=>'<dt>'+name+'</dt><dd>'+n+'</dd>').join('')+'</dl>'
     if(q.pending)html+='<p>Some differences are awaiting confirmation. '+(q.retryUnavailable||q.source==='Recheck'?'Use Verify Now after 90 seconds.':'Reload the result in about two minutes.')+'</p>'
     if(q.persistent){
-     html+='<p>Persistent differences · '+q.persistent+'. A report may have multiple findings. Showing up to 50.</p><div style="overflow:auto"><table><thead><tr><th>Sheet row</th><th>Report code</th><th>Check</th></tr></thead><tbody>'+q.items.slice(0,q.persistent).map(([row,code,reason])=>'<tr><td>'+(row||'—')+'</td><td>'+esc(code||'—')+'</td><td style="white-space:normal">'+esc(reason)+'</td></tr>').join('')+'</tbody></table></div><p>Use Private incident details to review a code. Check invalid or repeated IDs in the sheet first.</p>'
+     html+='<p>Persistent differences · '+q.persistent+'. A report may have multiple findings. Showing up to 50.</p><div style="overflow:auto"><table><thead><tr><th>Sheet row</th><th>Report code</th><th>Check</th></tr></thead><tbody>'+q.items.slice(0,q.persistent).map(([row,code,reason])=>'<tr><td>'+(row||'—')+'</td><td>'+esc(code||'—')+'</td><td style="white-space:normal">'+esc(reason)+'</td></tr>').join('')+'</tbody></table></div><p>Search All incident records by reference code. Check invalid or repeated IDs in the sheet first.</p>'
     }
    }
   }
@@ -1060,17 +1120,41 @@ function qualityFlag(state){
  return ({review:' · Review needed',unavailable:' · Check failed',checking:' · Rechecking'})[state]||''
 }
 
+function staffHome(info){
+ const admin=userRole==='Administrator'
+ const paths={
+ shield:'M12 2 4 5v6c0 5 4 9 8 11 4-2 8-6 8-11V5z M8.5 11.5l2.5 2.5 5-5',
+ records:'M4 4h16v16H4z M8 9h8M8 14h8',
+ review:'M15 4H5v16h14v-9M10 11l-1 4 4-1 9-9-3-3z',
+ pho:'M3 5h18v14H3zM9 12h6M12 9v6',
+ road:'M3 16v-5l3-6h12l3 6v5zM4 11h16M7 14h1M16 14h1M5 16v3M19 16v3',
+ users:'M14 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M3 20v-2c0-5 14-5 14 0v2M17 5q5 3 0 6M19 14q3 1 3 5',
+ check:'M16 12a7 7 0 1 1-14 0 7 7 0 1 1 14 0M14 17l6 5M6 12l2 2 4-4',
+ newReport:'M12 4v16M4 12h16',office:'M4 21V3h12v18M16 9h5v12M8 8h4M8 13h4M2 21h20',
+ arrow:'M9 6l6 6-6 6'
+ }
+ const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
+ const card=(id,action,name,note,badge='')=>'<button type="button" class="hubCard" onclick="'+action+'"><span class="hubIcon">'+icon(id)+'</span><span class="hubCopy"><strong>'+name+'</strong>'+badge+'<small>'+note+'</small></span>'+icon('arrow')+'</button>'
+ const group=(name,a,b)=>'<section><h3>'+name+'</h3>'+a+b+'</section>'
+ const records=card('records','staffRecords()',admin?'All incident records':'Office incident records',admin?'Find, review or correct a report.':'Review reports from your office.')
+ const corrections=card('review','staffRecords(true)','Correction requests',admin?'Approve changes or send a reply.':'Request a change or track a reply.','<span id="crBadge">'+crBadge+'</span>')
+ const groups=admin?group('Incidents',records,corrections)+group('Agency reports',
+ card('pho','entry(true)','Update PHO totals','Fireworks injuries by place and type.'),
+ card('road','openTPPO()','Update TPPO Reports','Road crashes by date and severity.'))+
+ group('Administration',card('users','loadConsole()','Review &amp; accounts','Access, devices, audit trail and backups.'),
+ card('check','showQuality()','Data Quality Monitor','Check for missing or duplicate records.','<span id="qualityFlag">'+qualityFlag(latestQualityState)+'</span>')):
+ group('Reporting',card('newReport','entry()','Report incident','Submit a new incident for your office.'),card('office','viewOffice(offices.indexOf(assignedOffice))','Office responses','See published reports in the public log.'))+group('Private records',records,corrections)
+ return '<article class="staffHub '+(admin?'':'hubEncoder')+'">'+info+'<div class="hubHead"><span class="hubMark">'+icon('shield')+'</span><div><h2>'+esc(assignedOffice||'Tarlac PDRRMO')+'</h2><small>Signed in as '+(admin?'Administrator':'Encoder')+'</small></div><button onclick="signOutAdmin()">Sign out</button></div><div class="hubGroups">'+groups+'</div></article>'
+}
+
 function adminPanel(){
  const info=adminNotice?'<p role=status class=notice>'+esc(adminNotice)+'</p>':''
  let content
- if(adminToken&&userRole==='Encoder')content='<div class=line><span class=tag>'+esc(assignedOffice)+' · Encoder</span><button onclick="signOutAdmin()">Sign out</button></div><h2>Incident reporting</h2><p>Your reporting office is assigned by your account.</p><div class=pair><button class=primary onclick="entry()">Report incident</button><button onclick="viewOffice(offices.indexOf(assignedOffice))">Office responses</button></div>'
- else if(adminToken)content='<div class=line><span class=tag>Signed in · Tarlac PDRRMO</span><button onclick="signOutAdmin()">Sign out</button></div><h2 style="margin-top:20px">Fireworks injury reports</h2><p class=sub>Update the two cumulative PHO tables independently. Publish when the totals agree.</p><br><button class=primary onclick="entry(true)">Update PHO totals</button> <button onclick="openTPPO()">Update TPPO Reports</button>'
- else if(loginBusy)content='<p role=status>Verifying your Google account…</p>'
+ if(adminToken)return staffHome(info)
+ if(loginBusy)content='<p role=status>Verifying your Google account…</p>'
  else if(!ready)content='<p class=notice>Reporting service unavailable. Use Retry above to reconnect.</p>'
  else if(!adminClient)content='<h2>Administrator setup required</h2><p class=notice>Google sign-in is not enabled on the reporting service. The spreadsheet owner can enter cases in the private Fireworks sheet until setup is complete.</p>'
  else content='<h2>Office and administrator sign-in</h2><p class=sub>Use your authorized office or administrator Google account. Sign-in lasts up to 15 minutes on this page.</p><br><button class=primary onclick="beginLogin()">Continue with Google</button>'
- if(adminToken)content+='<div class=crButtons><button onclick="staffRecords()">'+(userRole==='Administrator'?'All incident records':'Office incident records')+'</button><button onclick="staffRecords(true)">Correction requests<span id=crBadge>'+crBadge+'</span></button></div>'
- if(adminToken)content+='<div class=pair style="margin-top:16px"><button onclick="showControls()">Private incident details</button>'+(userRole==='Administrator'?'<button onclick="loadConsole()">Review &amp; account controls</button><button onclick="showQuality()">Data Quality Monitor<span id=qualityFlag>'+qualityFlag(latestQualityState)+'</span></button>':'')+'</div>'
  return '<article style="max-width:740px;margin:22px auto">'+info+content+'</article>'
 }
 function base64url(bytes){return btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')}
