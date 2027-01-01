@@ -148,6 +148,23 @@ header .wrap{gap:12px}
  #paper .smallBlock{break-inside:avoid}
  #paper .warn{font-weight:bold;color:#822600}
 }
+dialog:has(.crWide){width:min(1290px,97vw)}
+#crPanel{overflow-wrap:anywhere}
+#crPanel .pair,.crButtons{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}
+#crPanel [hidden]{display:none!important}
+.crFilters{display:flex;align-items:end;gap:9px;flex-wrap:wrap;margin:16px 0}
+.crFilters>input,.crFilters>select,.crFilters>label{flex:1 1 156px;min-width:0}
+.crFilters input,#crReply{width:100%;margin:0}
+#crPanel small{display:block;font-size:13px;margin-top:4px;color:#675e54}
+#crPanel .opsTable td{min-width:80px}
+.crPill{font-size:13px;font-weight:bold;padding:4px 7px;background:#f3f2ef;border-radius:10px}
+.crWait{background:#ffebd2;color:#944300}
+.crCompare{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.crCompare>div{padding:13px;background:#f6f5f2;border-radius:10px;min-width:0}
+.crCompare>div+div{background:#fff0dd}
+#crPanel button:disabled{opacity:.5;cursor:default}
+#detail .crReason{display:grid;gap:8px}
+
 dialog:has(#ops){width:min(1180px,96%)}.opsTable{overflow:auto;max-height:56vh}.opsTable th{position:sticky;top:0}.opsTable td{max-width:230px;min-width:110px;white-space:normal;overflow-wrap:anywhere}.opsTable button{margin:3px}#detail dt{color:#79400d;font-size:13px;font-weight:bold}#detail dd{margin:0 0 10px;overflow-wrap:anywhere}#lookup input{max-width:100%}#detail button{margin:4px}
 @media print{dialog,dialog[open],#ops,#detail{display:none!important}}
 #dailyType{width:min(365px,100%)}
@@ -700,7 +717,11 @@ function browserRegistration(){
  const browser=/Edg/.test(ua)?'Edge':/Firefox|FxiOS/.test(ua)?'Firefox':/Chrome|CriOS/.test(ua)?'Chrome':/Safari/.test(ua)?'Safari':'Other'
  return {browser,device}
 }
-let privateState=null
+let privateState=null,crBadge=''
+function crSetBadge(count){
+ crBadge=Number.isInteger(count)&&count>0?' ('+count+' pending)':''
+ const b=$('#crBadge');if(b)b.textContent=crBadge
+}
 function forgetPanel(){
  privateState=null
  if(modal.open)modal.close()
@@ -716,12 +737,12 @@ async function privateCall(data){
  const result=await adminRequest({...data,token})
  if(adminToken!==token)return null
  if(result.error==='login'){endSession();return null}
- if(result.error)throw Error('Action not confirmed. Check your access or refresh the records.')
+ if(result.error)throw Error(result.error)
  return result
 }
 async function checkAccess(){
  if(!adminToken||document.hidden)return
- try{const res=await privateCall({action:'check'});const badge=$('#qualityFlag');if(res){latestQualityState=res.quality||'';if(badge)badge.textContent=qualityFlag(latestQualityState)}}catch{if(privateState)forgetPanel()}
+ try{const res=await privateCall({action:'check'});const badge=$('#qualityFlag');if(res){crSetBadge(res.pendingCorrections);latestQualityState=res.quality||'';if(badge)badge.textContent=qualityFlag(latestQualityState)}}catch{if(privateState)forgetPanel()}
 }
 function showControls(){
  if(!adminToken)return
@@ -743,17 +764,149 @@ function displayPHT(value){
  const t=splitPHT(value)
  return t?t[0]+':'+t[1]+' '+t[2]:value
 }
+const crFields=['','','','Incident date','Incident time','Incident type','Municipality','People','Vehicles','Barangay / landmark','Hospital','Remarks']
+const crVal=(c,v)=>esc((c===4?displayPHT(v):v)||'—')
+const crErrors={crSetup:'The spreadsheet owner needs to run setupCorrectionRequests first.',invalid:'Check the value and incident date. Future times and unchanged values cannot be submitted.',alreadyPending:'This field already has a pending request. Check Correction requests.',duplicateCode:'The reference code is duplicated. Ask PDRRMO to verify the original records.',conflict:'This record has changed. Reopen it before continuing.',denied:'This record is unavailable for your account.'}
+function crPanel(title,wide=false){
+ privateState={}
+ $('#heading').textContent=title
+ $('#body').innerHTML='<section id="crPanel" class="'+(wide?'crWide':'')+'">Loading…</section>'
+ if(!modal.open)modal.showModal()
+ modal.scrollTop=0
+ return $('#crPanel')
+}
+function crMessage(e){return crErrors[e.message]||'Could not confirm the result. Refresh the list before trying again.'}
+function crLink(text,fn){
+ const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=fn;return b
+}
+async function staffRecords(requests=false,notice=''){
+ if(!adminToken)return
+ const admin=userRole==='Administrator',title=admin?'All incident records':'Office incident records'
+ const box=crPanel(requests?'Correction requests':title,true)
+ try{
+  const res=await privateCall({action:'staffRecords'})
+  if(!res||!box.isConnected)return
+  const {records,queue}=res
+  const n=queue.filter(x=>x[5]==='Pending').length;crSetBadge(n)
+  box.innerHTML=(notice?'<p class=notice role=status>'+esc(notice)+'</p>':'')+'<div class="pair crTabs"></div><p class=sub>'+esc(admin?'All reporting offices':assignedOffice+' · Read only')+' · Philippine time</p><div class=crFilters><input id=crQ type=search aria-label="Search records" placeholder="Search code, place or office"><select id=crOffice aria-label="Reporting office"><option value="">All offices</option>'+options(offices)+'</select><select id=crKind aria-label="Incident type or request status"><option value="">'+(requests?'All statuses':'All incident types')+'</option>'+options(requests?['Pending','Approved','Rejected']:types)+'</select><label>Incident date<input type=date id=crDate></label><select aria-label="Sort" id=crSort>'+options(requests?['Latest requested','Oldest requested']:['Latest encoded','Latest incident','Earliest incident'])+'</select><button id=crReset>Reset</button></div><div class=opsTable tabindex=0><table><thead></thead><tbody></tbody></table></div><p id=crCount class=sub aria-live=polite></p>'
+  const tabs=box.querySelector('.crTabs'),find=s=>box.querySelector(s)
+  for(const [label,fn,active] of [[title,()=>staffRecords(),!requests],['Correction requests ('+n+' pending)',()=>staffRecords(true),requests],['Refresh',()=>staffRecords(requests)],...(!admin&&requests?[['Request correction',()=>staffRecords(false,'Select View on the report you need to correct, then choose Request correction.')]]:[])]){
+   const b=crLink(label,fn);if(active)b.className='primary';tabs.appendChild(b)
+  }
+  const office=find('#crOffice'),query=find('#crQ'),kind=find('#crKind'),day=find('#crDate'),sort=find('#crSort')
+  office.hidden=!admin
+  if(!admin)office.remove()
+  if(requests)day.parentElement.hidden=true
+  const headings=requests?['Reference','Office','Requested','Field','Original → requested','Status','Decision date','']:['Reference','Incident','Office','Location','Type','People','Vehicles','Encoded','']
+  find('thead').innerHTML='<tr>'+headings.map(k=>'<th>'+k+'</th>').join('')+'</tr>'
+  function list(){
+   const term=query.value.toLowerCase().trim(),idx=sort.selectedIndex
+   const rows=(requests?queue:records).filter(r=>
+    (!admin||!office.value||r[requests?2:10]===office.value)&&(!kind.value||r[requests?5:4]===kind.value)&&
+    (requests||!day.value||day.value===r[2])&&(requests?[r[1],r[2],crFields[r[3]]]:r).join(' ').toLowerCase().includes(term))
+   if(requests){if(idx)rows.reverse()}
+   else{
+    const key=r=>idx?r[2]+' '+r[3]:r[9]||''
+    rows.reverse().sort((a,b)=>key(b).localeCompare(key(a))*(idx===2?-1:1))
+   }
+   const tbody=find('tbody')
+   tbody.innerHTML=rows.map((r,j)=>{
+    const td=v=>'<td>'+v+'</td>',small=v=>'<small>'+esc(v||'')+'</small>'
+    const cols=requests?[esc(r[1]),esc(r[2]),esc(r[4]),esc(crFields[r[3]]),crVal(+r[3],r[7])+' → <b>'+crVal(+r[3],r[8])+'</b>','<span class="crPill '+(r[5]==='Pending'?'crWait':'')+'">'+esc(r[5])+'</span>',esc(r[6]||'—')]:
+     [esc(r[0])+small(r[1]),esc(r[2])+small(displayPHT(r[3])),esc(r[10]),esc(r[5])+small(r[8]),esc(r[4])+(admin&&r[4]===types[0]&&!r[7]?small('Vehicle count missing'):''),esc(r[6]),esc(r[7]||'—'),esc(r[9]||'—')+small(r[11])]
+    return '<tr>'+cols.map(td).join('')+td('<button data-row="'+j+'">'+(requests&&admin&&r[5]==='Pending'?'Review':'View')+'</button>')+'</tr>'
+   }).join('')
+   tbody.onclick=e=>{const b=e.target.closest('button[data-row]');if(!b)return;const r=rows[+b.dataset.row];if(requests)crReview(r[0]);else crRecord(r[0])}
+   find('#crCount').textContent=rows.length+' '+(requests?'requests':'reports')+' · '+(requests?'Select a request to see the original and proposed values.':'Select View for private details.')
+  }
+  find('.crFilters').oninput=list
+  find('#crReset').onclick=()=>{query.value=day.value=kind.value=office.value='';sort.selectedIndex=0;list()}
+  list()
+ }catch(e){if(box.isConnected)box.textContent=crMessage(e)}
+}
+function crRecord(code){
+ const box=crPanel('Private incident details')
+ box.innerHTML='<div class=pair></div><div id=detail></div>'
+ const bar=box.firstChild
+ bar.appendChild(crLink('← Records',()=>staffRecords()))
+ bar.appendChild(crLink('Correction requests',()=>staffRecords(true)))
+ detail(code)
+}
+async function crReview(id){
+ const box=crPanel('Correction request')
+ try{
+  const res=await privateCall({action:'readCorrection',id})
+  if(!res||!box.isConnected)return
+  const x=res.item,admin=userRole==='Administrator',pending=x.status==='Pending'
+  box.innerHTML='<div class=pair></div><h3>'+esc(crFields[x.col])+' · '+esc(x.status)+'</h3><p>'+esc(x.code)+' · '+esc(x.office)+'</p><p class=sub>'+esc(x.at)+' PHT '+esc(x.by)+'</p><div class=crCompare><div><small>Original</small><b>'+crVal(x.col,x.previous)+'</b></div><div><small>Requested</small><b>'+crVal(x.col,x.value)+'</b></div></div><p><b>Reason</b><br>'+esc(x.reason)+'</p>'+
+   (!pending?'<p class=notice>'+esc(x.status)+' · '+esc(x.when)+' PHT '+esc(x.reviewer)+'<br>'+esc(x.reply||'No additional comments.')+'</p>':
+   !admin?'<p class=notice>Awaiting review by Tarlac PDRRMO.</p>':
+   (x.stale?'<p class=notice>The record changed or this value is no longer valid. Current value · '+crVal(x.col,x.current)+'. Reject and request a new submission if needed.</p>':'')+
+   '<label>Reply to office · required for rejection<input id=crReply maxlength=180 placeholder="Omit patient identifiers"></label><p id=crIssue role=alert></p><div class=pair><button id=crReject>Reject</button><button class=primary id=crApprove>Approve and update</button></div>')
+  box.firstChild.appendChild(crLink('← Requests',()=>staffRecords(true)))
+  box.firstChild.appendChild(crLink('View incident',()=>crRecord(x.code)))
+  if(!pending||!admin)return
+  const yes=$('#crApprove'),no=$('#crReject'),issue=$('#crIssue')
+  yes.disabled=x.stale
+  async function decide(approve){
+   const reply=$('#crReply').value.trim(),decision=approve?'Approved':'Rejected'
+   if(!approve&&reply.length<4){issue.textContent='Enter a reason of at least four characters.';return}
+   if(!confirm((approve?'Approve and update ':'Reject this request for ')+x.code+'?'))return
+   yes.disabled=no.disabled=true;issue.textContent='Saving decision…'
+   try{
+    const result=await privateCall({action:'decideCorrection',id,code:x.code,col:x.col,previous:x.previous,value:x.value,reason:x.reason,decision,reply})
+    if(!result?.ok)return
+    if(approve)refresh(true)
+    if(box.isConnected)staffRecords(true,x.code+' · '+(approve?'Approved and updated.':'Rejected. Original report unchanged.'))
+   }catch(e){issue.textContent=crMessage(e)}
+  }
+  yes.onclick=()=>decide(true);no.onclick=()=>decide(false)
+ }catch(e){if(box.isConnected)box.textContent=crMessage(e)}
+}
+
 async function detail(code){
- const panel=$('#detail');panel.textContent='Checking office access…'
+ const panel=$('#detail'),ticket=Symbol();panel.ticket=ticket;panel.textContent='Checking office access…'
  try{
   const r=await privateCall({action:'details',code})
-  if(!r||!panel.isConnected)return
+  if(!r||!panel.isConnected||panel.ticket!==ticket)return
   const d=r.details,oldType=d[9];d[9]=incidentType_(oldType)
-  panel.innerHTML='<dl>'+['Code','Status','Date','Time (PHT)','Office','Location','Hospital','Operational notes','Submitted by','Type','Municipality','People','Vehicles'].map((k,i)=>'<dt>'+k+'</dt><dd>'+esc((i===3?displayPHT(d[i]):d[i])||'—')+'</dd>').join('')+'</dl>'
-  if(userRole==='Administrator'){
+  panel.innerHTML='<dl>'+['Code','Status','Date','Time (PHT)','Office','Location','Hospital','Operational notes','Submitted by','Type','Municipality','People','Vehicles','Encoded (PHT)'].map((k,i)=>'<dt>'+k+'</dt><dd>'+esc((i===3?displayPHT(d[i]):d[i])||'—')+'</dd>').join('')+'</dl>'
+  if(r.corrections?.length){
+   const history=document.createElement('details')
+   const title=document.createElement('summary')
+   title.textContent='Correction requests ('+r.corrections.length+') · Latest submission · '+crFields[r.corrections[0][1]]+' · '+r.corrections[0][2]
+   history.appendChild(title)
+   for(const [id,col,state,when] of r.corrections){
+    const link=crLink(crFields[col]+' · '+state+' · '+when+' PHT',()=>crReview(id))
+    link.style.cssText='display:block;margin:8px 0;white-space:normal'
+    history.appendChild(link)
+   }
+   panel.appendChild(history)
+  }
+  if(userRole==='Administrator'||userRole==='Encoder'){
+   const ask=userRole==='Encoder'
    const form=document.createElement('form')
    form.innerHTML='<label>Correct one field <select name=which></select></label> <input type=text required aria-label="New value" name=replacement> <button>Save correction</button><p class=sub>Use YYYY-MM-DD for dates. All times are Philippine time. '+(autoPublish?'Published corrections take effect immediately. Held and rejected reports stay off the dashboard.':'Check the report status after correcting it.')+' Omit all patient identifiers.</p>'
+   const submit=form.querySelector('button')
+   const before=document.createElement('small')
+   const why=document.createElement('input')
+   const feedback=document.createElement('p')
+   feedback.setAttribute('role','status')
+   if(ask){
+    form.hidden=true
+    const start=crLink('Request correction',()=>{form.hidden=false;start.hidden=true;form.scrollIntoView({block:'nearest'})})
+    start.className='primary'
+    panel.appendChild(start)
+    form.querySelector('label').firstChild.textContent='Field to correct '
+    submit.textContent='Submit correction request'
+    form.querySelector('.sub').textContent='Tarlac PDRRMO will review this request. The original report stays unchanged until approval. Omit patient identifiers.'
+    const label=document.createElement('label');label.className='crReason';label.textContent='Reason for correction'
+    why.required=true;why.minLength=4;why.maxLength=180;why.placeholder='Explain what needs to change'
+    label.appendChild(why);submit.before(label,feedback)
+    form.appendChild(crLink('Cancel',()=>{form.hidden=true;start.hidden=false}))
+   }
    const select=form.elements.which,field=form.elements.replacement
+   field.before(before)
    const typeSelect=document.createElement('select')
    typeSelect.setAttribute('aria-label','Correct incident type')
    typeSelect.innerHTML=options(types,d[9]);field.after(typeSelect)
@@ -772,29 +925,46 @@ async function detail(code){
    const shortcut=document.createElement('button')
    shortcut.type='button';shortcut.className='timeLink';shortcut.textContent='Edit time'
    shortcut.onclick=()=>{select.value='1';select.onchange();parts[2].focus();form.scrollIntoView({block:'nearest'})}
-   panel.querySelectorAll('dd')[3].appendChild(shortcut)
+   if(!ask)panel.querySelectorAll('dd')[3].appendChild(shortcut)
    const choices=[[3,2,'Date'],[4,3,'Time'],[5,9,'Type'],[6,10,'Municipality'],[7,11,'People'],[8,12,'Vehicles'],[9,5,'Location'],[10,6,'Hospital'],[11,7,'Remarks']]
    choices.forEach(([c,i,k],j)=>select.add(new Option(k,j)))
    select.onchange=()=>{const [c,i]=choices[+select.value];clock.hidden=c!==4
+   before.textContent='Current value · '+((c===4?displayPHT(d[i]):d[i])||'—')
+   feedback.textContent=''
+   field.type=c===3?'date':c===7||c===8?'number':'text'
+   field.placeholder='Correct value'
+   field.min=c===7?'1':c===8?'0':''
+   field.max=c===3?today().slice(0,10):c===7||c===8?'9999':''
+   if(c===5||c===6){typeSelect.setAttribute('aria-label',c===5?'Incident type':'Municipality');typeSelect.innerHTML=options(c===5?types:towns,d[i])}
    const original=splitPHT(d[3])
    parts.forEach((p,j)=>{p.disabled=c!==4;p.value=original?original[j]:''})
-   field.hidden=field.disabled=c===4||c===5;typeSelect.hidden=c!==5;typeSelect.disabled=c!==5;field.value=d[i];field.required=![5,8,11].includes(c)}
+   field.hidden=field.disabled=c===4||c===5||c===6;typeSelect.hidden=typeSelect.disabled=c!==5&&c!==6;field.value=d[i];field.required=![5,8,11].includes(c)}
    select.onchange()
-   form.onsubmit=e=>{e.preventDefault();const [col,i]=choices[+select.value]
-   const value=col===4?clockPHT(...parts.map(p=>p.value)):col===5?sendType(typeSelect.value):field.value
+   form.onsubmit=async e=>{e.preventDefault();const [col,i]=choices[+select.value]
+   const value=col===4?clockPHT(...parts.map(p=>p.value)):col===5?sendType(typeSelect.value):col===6?typeSelect.value:field.value.trim()
    if(col===4){
     if(displayPHT(value)===displayPHT(d[3])){alert('Choose a different time.');return}
     if(d[2]+'T'+value>today()){alert('The incident time cannot be in the future in the Philippines. Check the incident date and AM/PM.');return}
    }
+   if(ask){
+    if(value===String(d[i]??'')||why.value.trim().length<4){feedback.textContent='Change the value and give a reason of at least four characters.';return}
+    if(submit.disabled)return
+    submit.disabled=true;feedback.textContent='Sending request…'
+    try{
+     const res=await privateCall({action:'askCorrection',code,col,previous:String(d[i]??''),status:d[1],value,reason:why.value.trim()})
+     if(res?.ok&&panel.isConnected)staffRecords(true,'Request received for '+code+'. Your report stays unchanged until approval.')
+    }catch(e){feedback.textContent=crMessage(e);submit.disabled=false}
+    return
+   }
    changeAccess({action:'correct',code,previous:col===5?oldType:d[i],col,value,status:d[1],next:col===4?'Correct time (PHT) · '+displayPHT(d[3])+' → '+displayPHT(value):'Correct '+select.selectedOptions[0].text})}
    panel.appendChild(form)
-   for(const next of ['Approved','Rejected','Pending'].filter(x=>x!==d[1])){
+   if(!ask)for(const next of ['Approved','Rejected','Pending'].filter(x=>x!==d[1])){
     const btn=document.createElement('button');btn.textContent='Set '+next
     btn.onclick=()=>changeAccess({action:'review',code,previous:d[1],next})
     panel.appendChild(btn)
    }
   }
- }catch{panel.textContent='Report unavailable for this account.'}
+ }catch{if(panel.ticket===ticket)panel.textContent='Report unavailable for this account.'}
 }
 async function loadConsole(view='queue'){
  if(!adminToken||userRole!=='Administrator')return
@@ -899,6 +1069,7 @@ function adminPanel(){
  else if(!ready)content='<p class=notice>Reporting service unavailable. Use Retry above to reconnect.</p>'
  else if(!adminClient)content='<h2>Administrator setup required</h2><p class=notice>Google sign-in is not enabled on the reporting service. The spreadsheet owner can enter cases in the private Fireworks sheet until setup is complete.</p>'
  else content='<h2>Office and administrator sign-in</h2><p class=sub>Use your authorized office or administrator Google account. Sign-in lasts up to 15 minutes on this page.</p><br><button class=primary onclick="beginLogin()">Continue with Google</button>'
+ if(adminToken)content+='<div class=crButtons><button onclick="staffRecords()">'+(userRole==='Administrator'?'All incident records':'Office incident records')+'</button><button onclick="staffRecords(true)">Correction requests<span id=crBadge>'+crBadge+'</span></button></div>'
  if(adminToken)content+='<div class=pair style="margin-top:16px"><button onclick="showControls()">Private incident details</button>'+(userRole==='Administrator'?'<button onclick="loadConsole()">Review &amp; account controls</button><button onclick="showQuality()">Data Quality Monitor<span id=qualityFlag>'+qualityFlag(latestQualityState)+'</span></button>':'')+'</div>'
  return '<article style="max-width:740px;margin:22px auto">'+info+content+'</article>'
 }
@@ -927,7 +1098,7 @@ async function completeLogin(){
   assignedOffice=r.office;userRole=r.role
   adminToken=r.token
   latestQualityState=''
-  if(userRole==='Administrator')checkAccess()
+  crBadge='';checkAccess()
   expiryTimer=setTimeout(endSession,900000)
  }catch{adminNotice='Sign-in was canceled or could not be verified. Choose the authorized account or contact the spreadsheet owner.'}
  finally{loginBusy=false;render()}
@@ -1420,7 +1591,7 @@ function showSubmission(){
  box.hidden=false;box.dataset.state=job.state
  const receipt=job.status==='Approved'?'Published':job.status==='Rejected'?'Rejected · Not public':job.status==='Pending'?'Received · Pending review':'Report received'
  const title=busy?'Sending report…':ok?(job.status==='Approved'?'Incident report successfully submitted · Published':receipt):'Save unconfirmed'
- const description=busy?'Keep this page open. Waiting for Google Sheets.':ok?'Save this reference code for tracking. Only Tarlac PDRRMO administrators can edit submitted reports. For corrections, contact Tarlac PDRRMO with the code, the field to change and the correct information. Please do not submit a duplicate report.':'Check your connection. Retry sends the same request ID to avoid a duplicate.'
+ const description=busy?'Keep this page open. Waiting for Google Sheets.':ok?'Save this code. Encoders can request a correction under Staff / Admin → Office incident records → View → Request correction. Tarlac PDRRMO reviews requests. Please do not submit a duplicate report.':'Check your connection. Retry sends the same request ID to avoid a duplicate.'
  box.innerHTML='<div class=receiptText><b>'+title+'</b> '+(ok?'<div>Reference code · <strong id=receiptCode>'+esc(job.code)+'</strong></div>':'')+'<div>'+esc(job.office)+' · '+esc(job.type)+'</div><small>'+description+'</small></div><div class="pair">'+(busy?'':ok?'<button type=button class=primary onclick="copyReference(this)">Copy reference code</button><button onclick="dismissSubmission()">Dismiss</button>':'<button class="primary" onclick="retrySubmission()">Retry</button><button onclick="dismissSubmission()">Dismiss</button>')+'</div>'
 }
 function editUnsent(){
