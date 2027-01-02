@@ -1408,8 +1408,14 @@ let pho=null
 function reportGroup(labels,offset){
  return Object.fromEntries(labels.map((k,i)=>[k,pho?.values?.[offset+i]||0]).filter(([,v])=>v>0))
 }
+const nearbyIndex=towns.length+kinds.length
+function phoLocations(){
+ const data=reportGroup(towns,0)
+ if(pho?.values?.[nearbyIndex]>0)data['Nearby Provinces']=pho.values[nearbyIndex]
+ return data
+}
 function phoTotal(){
- return pho?.values&&!pho.error?pho.values.slice(0,towns.length).reduce((a,b)=>a+b,0):'—'
+ return pho?.values&&!pho.error?Object.values(phoLocations()).reduce((a,b)=>a+b,0):'—'
 }
 function phoNote(){
  if(pho?.error==='legacy')return 'Legacy entries found. Reconcile them before publishing.'
@@ -1557,19 +1563,19 @@ function editPHO(){
  const previous=pho?.values?.slice()
  const useMeta=metadataEnabled,prior=[phoSource,phoAsOf]
  if(!previous){adminNotice=phoNote();navigate(3);return}
- const section=(title,labels,start)=>'<h3>'+title+'</h3><div class=fields>'+labels.map((name,i)=>'<label>'+esc(name)+'<input type=number min=0 max=9999 required step=1 inputmode=numeric value="'+previous[start+i]+'"></label>').join('')+'</div>'
+ const section=(title,labels,start)=>'<h3>'+title+'</h3><div class=fields>'+labels.map((name,i)=>'<label>'+esc(name)+'<input type=number min=0 max=9999 required step=1 inputmode=numeric value="'+(start===0&&i===towns.length?previous[nearbyIndex]??0:previous[start+i])+'"></label>').join('')+'</div>'
  $('#heading').textContent='Update Fireworks Report'
- $('#body').innerHTML='<form id=phoForm><p class=notice>Enter cumulative figures. Both totals must match.'+(useMeta?' Source and report date are public.':'')+'</p>'+section('Municipality or city',towns,0)+section('Firework type',kinds,towns.length)+'<p id=compare role=status></p><div class=attribution>'+(useMeta?'<label>Source<input type=text name=sourceName value="'+esc(phoSource)+'" required maxlength=120 pattern=".*[^ ]+.*" placeholder="Reporting office or agency"></label><label>As of<input type=date name=asOfDate value="'+phoAsOf+'" required></label>':'<label>Bulletin reference or correction reason<input name=reason required minlength=4 maxlength=160></label>')+'</div><p id=phoError role=alert></p><button class=primary>Publish updated totals</button></form>'
+ $('#body').innerHTML='<form id=phoForm><p class=notice>Enter cumulative figures. Both totals must match.'+(useMeta?' Source and report date are public.':'')+'</p>'+section('Municipality or city',towns.concat('Nearby Provinces'),0)+section('Firework type',kinds,towns.length)+'<p id=compare role=status></p><div class=attribution>'+(useMeta?'<label>Source<input type=text name=sourceName value="'+esc(phoSource)+'" required maxlength=120 pattern=".*[^ ]+.*" placeholder="Reporting office or agency"></label><label>As of<input type=date name=asOfDate value="'+phoAsOf+'" required></label>':'<label>Bulletin reference or correction reason<input name=reason required minlength=4 maxlength=160></label>')+'</div><p id=phoError role=alert></p><button class=primary>Publish updated totals</button></form>'
  const f=$('#phoForm'),btn=f.querySelector('button'),fields=[...f.querySelectorAll('input[type=number]')]
  let busy=false
  function recalc(){
   const v=fields.map(x=>x.valueAsNumber)
   const sum=a=>a.reduce((x,y)=>x+y,0)
-  const a=sum(v.slice(0,towns.length)),b=sum(v.slice(towns.length))
+  const a=sum(v.slice(0,towns.length+1)),b=sum(v.slice(towns.length+1))
   const valid=v.every(n=>Number.isInteger(n)&&n>=0&&n<=9999)
-  $('#compare').textContent=valid?'Municipalities '+a+' · Types '+b+(a!==b?' · Totals must match':' · Matched'):'Enter a whole count from 0 to 9,999 for each item.'
+  $('#compare').textContent=valid?'Locations '+a+' · Types '+b+(a!==b?' · Totals must match':' · Matched'):'Enter a whole count from 0 to 9,999 for each item.'
   btn.disabled=busy||!valid||a!==b
-  return v
+  return [...v.slice(0,towns.length),...v.slice(towns.length+1),v[towns.length]]
  }
  f.oninput=recalc;recalc()
  f.onsubmit=async e=>{
@@ -1581,7 +1587,7 @@ function editPHO(){
    const r=await adminRequest({action:'fireworks',token:adminToken,values,previous,...(useMeta?{source:f.elements.sourceName.value.trim(),asOf:f.elements.asOfDate.value,previousMeta:prior,reason:'PHO bulletin '+f.elements.asOfDate.value}: {reason:f.elements.reason.value.trim()})})
    if(!f.isConnected||!modal.open)return
    if(r.error==='login'){endSession();return}
-   if(!r.ok){$('#phoError').textContent=r.error==='conflict'?'Another update was saved. Close, refresh and reopen the form.':'Check your reference and totals. Refresh before trying again.';return}
+   if(!r.ok){$('#phoError').textContent=r.error==='layout'?'Check the Fireworks sheet layout and totals formula before publishing.':r.error==='conflict'?'Another update was saved. Close, refresh and reopen the form.':'Check your reference and totals. Refresh before trying again.';return}
    modal.close();adminNotice=r.unchanged?'Counts already match the sheet.':'PHO totals published.';navigate(3);await refresh(true)
   }catch{if(f.isConnected)$('#phoError').textContent='Save unconfirmed. Refresh and check the totals.'}
   finally{busy=false;if(f.isConnected&&$('#compare'))recalc()}
@@ -1821,7 +1827,7 @@ if(list.length)html+=trendPanel(list)+'<div class=grid>'+incidentPanels(list)+'<
 if(tab<2){
 html+='<article style="margin-top:18px"><div class=line><h2>'+(tab?'Incident log':'Latest incidents')+'</h2>'+(tab?'<input type=search placeholder="Search code, office or area" aria-label="Search incident log" oninput="query=this.value;logRows()" id=search>':'<button onclick="navigate(1)">View all →</button>')+'</div>'+asOf(officeSource(office))+'<div id=records class=scroll></div></article>'
 }else if(tab===2){
-html='<article style="margin-top:18px"><h2>'+n+' fireworks-related injury cases</h2><p class=sub>'+phoNote()+'</p><button style="margin-top:12px" onclick="entry(true)">Admin · Update PHO totals</button><div class="source"><strong>Data source</strong> '+esc(phoSource)+' · '+phoDate+' <a href="https://www.facebook.com/HPU.Tarlac" target="_blank" rel="noopener noreferrer">Tarlac PHO Facebook page ↗</a></div></article><div class=grid>'+ranks('Cases by municipality',reportGroup(towns,0))+ranks('Cases by firework',reportGroup(kinds,towns.length),'#292622')+'</div>'
+html='<article style="margin-top:18px"><h2>'+n+' fireworks-related injury cases</h2><p class=sub>'+phoNote()+'</p><button style="margin-top:12px" onclick="entry(true)">Admin · Update PHO totals</button><div class="source"><strong>Data source</strong> '+esc(phoSource)+' · '+phoDate+' <a href="https://www.facebook.com/HPU.Tarlac" target="_blank" rel="noopener noreferrer">Tarlac PHO Facebook page ↗</a></div></article><div class=grid>'+ranks('Cases by location',phoLocations())+ranks('Cases by firework',reportGroup(kinds,towns.length),'#292622')+'</div>'
 }else if(tab===5)html=policeView()
 else if(tab===3)html=adminPanel()
 $('#out').innerHTML=html
@@ -2069,7 +2075,7 @@ function preparePaper(){
   const n=phoTotal()
   const breakdown=(label,values)=>printTable([label,'Cases'],Object.entries(values).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])),[77,23],[1],['Total',n])
   out+='<h2>Fireworks-related injuries · '+n+' cases</h2><p>Source · '+esc(phoSource)+' · '+phoDate+'</p><p>'+phoNote()+'</p>'
-  out+=breakdown('Municipality / city',reportGroup(towns,0))
+  out+=breakdown('Location',phoLocations())
   out+=breakdown('Type of firework',reportGroup(kinds,towns.length))
   out+='<p>facebook.com/HPU.Tarlac</p>'
  }
